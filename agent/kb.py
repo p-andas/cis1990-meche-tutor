@@ -13,6 +13,8 @@ CHUNKS_PATH = config.INDEX_DIR / "chunks.json"
 
 
 def save(chunks: list[dict], vectors: list[list[float]]) -> None:
+    if len(chunks) != len(vectors):
+        raise ValueError(f"{len(chunks)} chunks but {len(vectors)} vectors — refusing to save a misaligned index")
     config.INDEX_DIR.mkdir(exist_ok=True)
     mat = np.asarray(vectors, dtype=np.float32)
     mat /= np.linalg.norm(mat, axis=1, keepdims=True)   # normalise once → dot product = cosine

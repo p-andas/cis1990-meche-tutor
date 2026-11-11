@@ -9,11 +9,12 @@ load_dotenv(ROOT / ".env")
 
 # --- LLM -------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEN_MODEL = os.getenv("GEN_MODEL", "gemini-2.5-flash")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
+GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-2")
 EMBED_BATCH = 50          # texts per embed request (API max is 100)
-MAX_RETRIES = 5           # retries on 429 / 5xx
-BACKOFF_BASE_S = 2.0      # wait 2, 4, 8, 16, 32 s
+MAX_RETRIES = 6           # retries on 429 / 5xx / network errors
+BACKOFF_BASE_S = 2.0      # wait 2, 4, 8, 16, 32, 64 s (free-tier limits are per minute)
+REQUEST_TIMEOUT_MS = 60_000  # give up on a single hung request after 60 s
 
 # --- Retrieval -------------------------------------------------------------
 CHUNK_CHARS = 1200        # target chunk size in characters

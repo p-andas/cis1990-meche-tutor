@@ -7,6 +7,7 @@ Re-running replaces chunks from the same source file and keeps the rest.
 """
 import argparse
 import glob
+import logging
 import re
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ from pypdf import PdfReader
 
 from agent import config, kb, llm
 
+logging.getLogger("pypdf").setLevel(logging.ERROR)   # silence harmless "wrong pointing object" noise
 
 def chunk_text(text: str, size: int, overlap: int) -> list[str]:
     """Split text into ~size-char windows, breaking at whitespace where possible."""
@@ -46,6 +48,7 @@ def chunk_pdf(path: Path, course: str, week: str) -> list[dict]:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # Windows console defaults to cp1252
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdfs", nargs="+", help="PDF paths (globs ok)")
     ap.add_argument("--course", default="")

@@ -22,22 +22,29 @@ def client() -> genai.Client:
     if _client is None:
         if not config.GEMINI_API_KEY:
             raise LLMError("GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.")
-        _client = genai.Client(api_key=config.GEMINI_API_KEY)
+        _client = genai.Client(api_key=config.GEMINI_API_KEY,
+                               http_options=types.HttpOptions(timeout=config.REQUEST_TIMEOUT_MS))
     return _client
 
 
 def _with_retry(fn):
-    """Call fn(); on 429 or 5xx wait 2, 4, 8 ... seconds and try again."""
+    """Call fn(); on 429, 5xx or a dropped connection wait 2, 4, 8 ... seconds and try again."""
     for attempt in range(config.MAX_RETRIES + 1):
         try:
             return fn()
-        except errors.APIError as e:
+        except errors.APIError as e:                 # HTTP error returned by the API
             retryable = e.code == 429 or (e.code or 0) >= 500
-            if not retryable or attempt == config.MAX_RETRIES:
-                raise LLMError(f"Gemini API error {e.code}: {e.message}") from e
-            wait = config.BACKOFF_BASE_S * 2**attempt
-            print(f"  [llm] {e.code} from API, retrying in {wait:.0f}s ...")
-            time.sleep(wait)
+            reason, msg = str(e.code), f"Gemini API error {e.code}: {e.message}"
+            err = e
+        except Exception as e:                       # network failure (connection reset, timeout)
+            retryable = True
+            reason, msg = type(e).__name__, f"Network error talking to Gemini: {e}"
+            err = e
+        if not retryable or attempt == config.MAX_RETRIES:
+            raise LLMError(msg) from err
+        wait = config.BACKOFF_BASE_S * 2**attempt
+        print(f"  [llm] {reason}, retrying in {wait:.0f}s ...")
+        time.sleep(wait)
 
 
 def generate(prompt: str, system: str = "", agent: str = "", trace: list | None = None,
@@ -67,7 +74,13 @@ def embed(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list[list[
     vectors = []
     for i in range(0, len(texts), config.EMBED_BATCH):
         batch = texts[i:i + config.EMBED_BATCH]
+        # One Content per text: gemini-embedding-2 merges a bare list[str] into ONE embedding.
+        contents = [types.Content(parts=[types.Part(text=t)]) for t in batch]
         resp = _with_retry(lambda: client().models.embed_content(
-            model=config.EMBED_MODEL, contents=batch, config=cfg))
+            model=config.EMBED_MODEL, contents=contents, config=cfg))
+        if len(resp.embeddings) != len(batch):
+            raise LLMError(f"Asked for {len(batch)} embeddings, got {len(resp.embeddings)}")
         vectors.extend(e.values for e in resp.embeddings)
+        if len(texts) > config.EMBED_BATCH:
+            print(f"  embedded {len(vectors)}/{len(texts)}")
     return vectors
