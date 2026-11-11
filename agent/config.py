@@ -1,0 +1,31 @@
+"""All tunable settings in one place. Values can be overridden from .env."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+# --- LLM -------------------------------------------------------------------
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEN_MODEL = os.getenv("GEN_MODEL", "gemini-2.5-flash")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
+EMBED_BATCH = 50          # texts per embed request (API max is 100)
+MAX_RETRIES = 5           # retries on 429 / 5xx
+BACKOFF_BASE_S = 2.0      # wait 2, 4, 8, 16, 32 s
+
+# --- Retrieval -------------------------------------------------------------
+CHUNK_CHARS = 1200        # target chunk size in characters
+CHUNK_OVERLAP = 200       # characters shared between neighbouring chunks
+TOP_K = 5
+
+# --- Orchestration ---------------------------------------------------------
+MAX_STEPS = int(os.getenv("MAX_STEPS", "8"))
+MAX_REVISIONS = 2
+
+# --- Paths -----------------------------------------------------------------
+INDEX_DIR = ROOT / "index"
+PROMPTS_DIR = ROOT / "prompts"
+TRACES_DIR = ROOT / "traces"
+CONCEPTS_PATH = ROOT / "agent" / "memory" / "concepts.json"

@@ -1,0 +1,17 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# local data + generated artefacts
+data/*
+!data/.gitkeep
+index/*
+!index/.gitkeep
+eval/results/*
+!eval/results/.gitkeep
+traces/*
+!traces/samples/

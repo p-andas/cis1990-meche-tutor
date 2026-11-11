@@ -1,0 +1,12 @@
+[project]
+name = "meche-tutor"
+version = "0.1.0"
+description = "CIS 1990 final project: multi-agent MechE learning + interview-prep tutor"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-genai>=3.2.0",
+    "numpy>=2.4.6",
+    "pint>=0.25.3",
+    "pypdf>=7.0.1",
+    "python-dotenv>=1.2.4",
+]
