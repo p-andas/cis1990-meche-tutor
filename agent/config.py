@@ -9,7 +9,11 @@ load_dotenv(ROOT / ".env")
 
 # --- LLM -------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash")
+GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash")            # writing quality matters (Explainer)
+FAST_MODEL = os.getenv("FAST_MODEL", "gemini-3.5-flash-lite")      # short structured tasks, ~1 s
+FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", FAST_MODEL)           # used when a model returns 503 overloaded
+AGENT_MODEL = {"orchestrator": FAST_MODEL, "explainer": GEN_MODEL, "critic": FAST_MODEL}
+THINKING_LEVEL = os.getenv("THINKING_LEVEL", "low")                # default thinking burned ~1000 tokens on trivial calls
 EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-2")
 EMBED_BATCH = 50          # texts per embed request (API max is 100)
 MAX_RETRIES = 6           # retries on 429 / 5xx / network errors
@@ -23,7 +27,9 @@ TOP_K = 5
 
 # --- Orchestration ---------------------------------------------------------
 MAX_STEPS = int(os.getenv("MAX_STEPS", "8"))
-MAX_REVISIONS = 2
+MAX_REVISIONS = 2         # Critic can send the draft back at most twice
+PYEXEC_TIMEOUT_S = 10     # python_exec kills a calculation after this long
+NUMERIC_TOL = 0.02        # ±2 % — Critic recompute check and eval numeric grader
 
 # --- Paths -----------------------------------------------------------------
 INDEX_DIR = ROOT / "index"

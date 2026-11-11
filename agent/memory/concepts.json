@@ -1,0 +1,22 @@
+{
+  "method of joints": {
+    "last_seen": "2026-11-11",
+    "mastery": "seen",
+    "prereqs": [
+      "free body diagrams",
+      "static equilibrium",
+      "truss structures"
+    ]
+  },
+  "shear stress": {
+    "last_seen": "2026-11-11",
+    "mastery": "seen",
+    "prereqs": [
+      "average shear stress",
+      "direct shear",
+      "equilibrium",
+      "shear stress",
+      "stress concentration"
+    ]
+  }
+}
