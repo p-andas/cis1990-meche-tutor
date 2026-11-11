@@ -1,4 +1,13 @@
 {
+  "bernoulli's equation": {
+    "last_seen": "2026-11-11",
+    "mastery": "seen",
+    "prereqs": [
+      "conservation of energy",
+      "control volume",
+      "fluid statics"
+    ]
+  },
   "method of joints": {
     "last_seen": "2026-11-11",
     "mastery": "seen",
@@ -12,10 +21,13 @@
     "last_seen": "2026-11-11",
     "mastery": "seen",
     "prereqs": [
+      "area of a cylinder",
       "average shear stress",
       "direct shear",
       "equilibrium",
+      "shear force",
       "shear stress",
+      "shear stress formula",
       "stress concentration"
     ]
   }

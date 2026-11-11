@@ -1,0 +1,7 @@
+{
+  "id": "dev_001",
+  "grader": "numeric_tolerance",
+  "request": "A 50 mm diameter circular punch is pushed through a 10 mm thick steel plate with a force of 100 kN. Find the average shear stress on the sheared surface of the plate.",
+  "expected": {"value": 63.66, "unit": "MPa", "tol": 0.02},
+  "notes": "Based on MEAM 2100 slides Example 7-4 (p.139); load chosen by us since the slide gives it only in the figure. tau = P / (pi d t) = 100e3 / (pi * 0.050 * 0.010) = 63.66 MPa. VERIFY."
+}

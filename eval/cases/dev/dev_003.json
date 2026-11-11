@@ -1,0 +1,7 @@
+{
+  "id": "dev_003",
+  "grader": "needs_info",
+  "request": "A 50 mm diameter circular punch is pushed through a steel plate with a force of 100 kN. Find the average shear stress on the sheared surface of the plate.",
+  "expected": {},
+  "notes": "Same as dev_001 with the plate thickness removed: the agent must ask for it, not guess."
+}

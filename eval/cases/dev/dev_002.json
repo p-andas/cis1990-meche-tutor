@@ -1,0 +1,7 @@
+{
+  "id": "dev_002",
+  "grader": "citation_present",
+  "request": "teach me Bernoulli's equation and when it applies",
+  "expected": {"source": "meam2020_L09_bernoulli_and_energy_equations.pdf"},
+  "notes": "Must cite the MEAM 2020 Lecture 9 summary."
+}
