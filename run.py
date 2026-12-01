@@ -40,8 +40,10 @@ def main() -> int:
     ap.add_argument("--company", help="interview: tailor questions to this company (uses Wikipedia)")
     ap.add_argument("--diagrams", action="store_true", help="learn: add Wikimedia Commons diagrams (vision-checked)")
     ap.add_argument("--pdf", action="store_true", help="also save the output as a PDF in output/")
+    ap.add_argument("--strict", action="store_true", help="learn: enforce the revision-guide checklist (format checks + revisions)")
     args = ap.parse_args()
     faults.ACTIVE.update(args.fault)
+    config.STRICT_TEACHING = args.strict
     if args.mode == "practice":
         return run_practice(args)
     if args.mode == "interview":

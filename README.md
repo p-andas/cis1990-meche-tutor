@@ -76,6 +76,16 @@ uv run python eval/ext_checks.py                                     # scripted 
   (`playwright`, `markdown` pinned). If rendering fails the HTML is kept. `output/` is gitignored.
 - Faults for these: `--fault commons_down | vision_fail | pdf_missing`.
 
+### Strict teaching mode (`--strict`)
+```bash
+uv run python run.py "teach me the Rankine cycle" --strict          # enforce the revision-guide checklist
+```
+A must-have checklist is added at the end of the Explainer prompt, and `agent/teach_check.py` checks 10 spec rules
+in code (bold lead, artefact, pinned annotations, symbol table, 🎯 Use when, ⚠️ Pitfall, 💡 design-rationale Tip,
+tagged worked example, graded practice, Answers). Every miss goes back to the Explainer as a revision instruction
+through the Critic. Dev comparison (`eval/teach_compare.py`, 6 non-test topics): spec score 82% → 100%, design
+rationale 0/6 → 6/6, same number of drafts (1.7 vs 1.8), similar time.
+
 ## Session mode (F2 memory)
 
 ```bash

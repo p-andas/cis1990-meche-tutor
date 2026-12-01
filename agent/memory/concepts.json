@@ -1,11 +1,40 @@
 {
+  "bearing stress": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "equilibrium",
+      "normal stress"
+    ]
+  },
   "bernoulli's equation": {
-    "last_seen": "2026-11-11",
+    "last_seen": "2026-12-01",
     "mastery": "seen",
     "prereqs": [
       "conservation of energy",
+      "conservation of mass",
       "control volume",
-      "fluid statics"
+      "fluid pressure",
+      "fluid statics",
+      "streamlines"
+    ]
+  },
+  "biot number": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "convective heat transfer",
+      "thermal conductivity",
+      "thermal resistance"
+    ]
+  },
+  "biot number and lumped capacitance": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "conduction heat transfer",
+      "convection heat transfer",
+      "thermal resistance"
     ]
   },
   "conduction": {
@@ -32,12 +61,30 @@
     ]
   },
   "method of joints": {
-    "last_seen": "2026-11-11",
+    "last_seen": "2026-12-01",
     "mastery": "seen",
     "prereqs": [
+      "force vectors",
       "free body diagrams",
       "static equilibrium",
       "truss structures"
+    ]
+  },
+  "mohr's circle for plane stress": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "plane stress",
+      "stress transformation"
+    ]
+  },
+  "mohrs circle": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "plane stress",
+      "principal stresses",
+      "stress transformation"
     ]
   },
   "overturning moment estimation": {
@@ -58,7 +105,8 @@
     "prereqs": [
       "first law of thermodynamics",
       "property tables",
-      "second law of thermodynamics"
+      "second law of thermodynamics",
+      "steam tables"
     ]
   },
   "shear stress": {
@@ -83,6 +131,11 @@
     ],
     "prereqs": [],
     "score": 0
+  },
+  "teach me bearing stress in pinned connections": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": []
   },
   "truss member force": {
     "last_seen": "2026-12-01",

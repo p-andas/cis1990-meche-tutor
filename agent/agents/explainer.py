@@ -4,7 +4,7 @@ The format spec is loaded at runtime from prompts/<style>.md (revision2 by defau
 """
 import re
 
-from agent import config, faults, llm
+from agent import config, faults, llm, teach_check
 from agent.fields import parse_fields, strip_footer
 from agent.memory import store
 from agent.state import RunState
@@ -61,6 +61,8 @@ def build_prompt(state: RunState, feedback: list[str]) -> str:
 
 def run(state: RunState, feedback: list[str] | None = None) -> None:
     system = CONTRACT + load_spec(state.style)
+    if config.STRICT_TEACHING:                                # opt-in: must-have checklist at the end
+        system += teach_check.CHECKLIST
     state.draft = llm.generate(build_prompt(state, feedback or []), system=system,
                                agent="explainer", trace=state.trace)
     if "bad_footer" in faults.ACTIVE and not feedback:     # injected fault: first draft loses its footer

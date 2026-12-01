@@ -41,6 +41,7 @@ WIKI_RETRIES = 2          # waits 1 s, 2 s
 MAX_STEPS = int(os.getenv("MAX_STEPS", "8"))
 MAX_REVISIONS = 2         # Critic can send the draft back at most twice
 COMPACT_SPEC = False      # F7 optimisation (system agent_opt): drop §11 worked examples from the format spec
+STRICT_TEACHING = False   # post-freeze, opt-in (--strict): checklist in prompt + format checks in the Critic
 PYEXEC_TIMEOUT_S = 10     # python_exec kills a calculation after this long
 NUMERIC_TOL = 0.02        # ±2 % — Critic recompute check and eval numeric grader
 

@@ -23,6 +23,7 @@ uv run python run.py --mode practice "average normal stress" --n 3
 uv run python run.py --mode interview --company "Boston Dynamics" --n 3
 uv run python run.py "teach me the Venturi effect" --diagrams --pdf
 uv run python run.py "teach me the Venturi effect" --diagrams --fault commons_down
+uv run python run.py "teach me the Rankine cycle" --strict      # spec enforced; compare with the default
 
 # 5. evidence (no model calls)
 uv run python eval/stats.py              # eval/report.md

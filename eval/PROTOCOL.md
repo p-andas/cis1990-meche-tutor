@@ -104,3 +104,7 @@ Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent
   4th failing on infrastructure. Merge commit `93f68d3`. Rerun after the quota resets; if it is not 4/4, revert it.
 - Extension dev checks: `eval/results/dev/extensions/checks.jsonl` — 12/13 pass; ext_interview_2 (company-tailored
   interview) blocked by the embedding quota and a Wikimedia HTTP 429 rate limit.
+- Strict teaching mode (added after the merge): flag-guarded hooks in `explainer.py` and `critic.py`
+  (`if config.STRICT_TEACHING:` — default False), new `agent/teach_check.py`, `--strict` in run.py, `agent_strict`
+  in run_eval. No lines removed from evaluated files; default behaviour unchanged. Dev-only comparison:
+  `eval/results/dev/extensions/teach_compare.jsonl`.

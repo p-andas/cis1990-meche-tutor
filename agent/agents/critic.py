@@ -11,7 +11,7 @@ Returns a verdict dict; issues are fed back to the Explainer as revision instruc
 import re
 import time
 
-from agent import config, faults, kb, llm
+from agent import config, faults, kb, llm, teach_check
 from agent.fields import strip_footer
 from agent.state import RunState
 from agent.tools.python_exec import python_exec
@@ -93,4 +93,6 @@ def run(state: RunState) -> dict:
                     issues.append(f"Independent recomputation gives {rc['quantity']:~P}, but ANSWER is "
                                   f"{f['answer']} ({why}). Re-check the calculation and units.")
 
+    if config.STRICT_TEACHING and not f["needs_info"]:       # opt-in: spec format checks → revision issues
+        issues += teach_check.issues(state.draft)
     return {"passed": not issues, "issues": issues, **verdict}

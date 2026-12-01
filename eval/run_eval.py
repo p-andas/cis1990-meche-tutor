@@ -73,6 +73,7 @@ SYSTEMS = {
     "single": lambda case: single.run(case["request"]),                   # F3: one agent, all tools
     "agent_opt": with_settings(agent, COMPACT_SPEC=True),                 # F7: smaller Explainer prompt
     "agent_norag": with_settings(agent, RETRIEVAL_ENABLED=False),         # F1: no retrieval
+    "agent_strict": with_settings(agent, STRICT_TEACHING=True),           # post-freeze: strict teaching
     "memory_none": with_memory("none"),                                   # F2 configs
     "memory_full": with_memory("full"),
     "memory_summary": with_memory("summary"),

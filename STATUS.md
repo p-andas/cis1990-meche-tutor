@@ -39,6 +39,7 @@ Practice mode (Examiner), mock interview, Diagram agent (+ matplotlib plot fallb
 | plot fallback drag-vs-speed / procedure | PASS — plot drawn / correctly not plotted |
 | PDF ×2 | PASS — ~190 KB with rendered equations and tables |
 | faults commons_down / vision_fail / pdf_missing | PASS |
+| strict teaching (`--strict`) vs default, 6 dev topics | spec score 82% → 100%; design rationale 0/6 → 6/6 |
 
 Protection: diff vs `eval-freeze` additive-only (PASS); agent dev regression 3/4 — dev_004 failed on the Gemini
 embedding quota 429 only. **Merged with a logged waiver** (your choice). After the quota resets (~03:00 ET):
