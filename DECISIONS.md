@@ -38,5 +38,16 @@ One line each: decision — reason. Newest at the bottom.
 - agent_opt test_004 took 31,313 s: one Wikipedia call lasted 31,308 s (run spanned the overnight network outage / laptop sleep). Kept as the primary run (no cherry-picking); latency reported as raw mean, median and mean excluding this flagged run. Finding: `requests` timeout is per socket read, not a total deadline.
 - dist/ is gitignored — it holds the archive of a commit, so committing it would make the archive stale immediately; regenerate locally and upload.
 
-## Extensions request (2026-12-01)
-- Request to build Examiner, mock interview, Diagram agent and PDF export arrived at 15:47 ET with a 16:00 ET hard stop — not enough time to build, dev-check and run the two protection checks. Nothing was merged; master stays at the evaluated, archived state. Planned design (for later): opt-in `--mode practice|interview`, `--diagrams` (Wikimedia Commons + vision score ≥ 2), `--pdf` (markdown → HTML → PDF via Playwright using the installed Edge), all default off; numeric reference answers via python_exec; mastery score 0–5 (+1 correct, −1 wrong) mapped onto the existing mastery levels.
+## Extensions after the freeze (2026-12-01)
+- My earlier "not started" note was wrong: Git Bash ignored `TZ=America/New_York`, so 15:47 UTC was read as ET. Work restarted at 10:49 ET on branch `extensions`.
+- All four features opt-in (`--mode practice|interview`, `--diagrams`, `--pdf`); default learn path and `eval/run_eval.py` untouched — protects the evaluated results.
+- Mastery score 0–5 stored next to the existing level (`record_result`: +1 correct, −1 wrong); level derived from the score so the Explainer's PREREQ_GAPS logic works unchanged; first update starts from the current level's index.
+- Interview mastery: score 2 → +1, 0 → −1, 1 (recovered on follow-up) → unchanged — a recovered answer is neither mastery nor a miss.
+- One LLM call writes all problems/questions (with pint code) — keeps calls low on the free tier; references always from python_exec.
+- Generated reference code: lines redefining `Q_`/`ureg`/importing pint are stripped (seen in dev: `Q_ = pint.UnitRegistry()` broke the sandbox's registry); a unitless RESULT gets the problem's declared unit — otherwise the unit check is meaningless.
+- Fermi grading: within a factor of 10 of the reference estimate (order-of-magnitude band).
+- Diagrams: Wikimedia Commons (free, licensed, attributable); vision score = count of 3 yes/no checks (deterministic from the JSON); keep ≤ 2 with score ≥ 2; no matplotlib fallback (no extra dependency).
+- PDF: markdown → HTML → PDF with Playwright driving the Edge browser that ships with Windows (no browser download, no GTK/LaTeX); KaTeX from jsDelivr for equations; HTML kept if rendering fails.
+- `output/` gitignored — generated PDFs, debriefs and cached images are user output, not source.
+- Dev-check "wrong" answers use 100× the reference — 3× was still inside the ×10 Fermi band (a check-script bug found in the first run).
+- **Not merged to master**: the free-tier embedding quota (1,000 requests/day for gemini-embedding-2) ran out at ~12:14 ET (reset ~03:00 ET Dec 2). Protection check 2 (agent on the 4 dev cases) needs embeddings for kb_search, so it cannot be run honestly today; the merge rule requires it, so master stays at the evaluated state.

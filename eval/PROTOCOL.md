@@ -87,3 +87,16 @@ as output). Actual spend $0 (free tier).
   a 31,308 s Wikipedia call (kept; reported with and without it). See `eval/failures.md` categories 7–8.
 - Dev runs on 2026-11-30 were partly made while `run_eval.py` was being edited, so some dev rows are marked
   `dirty: true`. Dev results are not reported as held-out evidence.
+
+## Post-freeze extensions (not part of the reported results)
+Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent and PDF export — all opt-in.
+- **Check 1 — diff of evaluated pipeline files vs `eval-freeze`** (`orchestrator, researcher, explainer, critic,
+  baseline, single, llm, kb, config, fields, units, state, faults, tools/, memory/store, memory/session, prompts/,
+  run.py, eval/run_eval.py, eval/graders.py, ingest.py`): 3 files changed, 83 insertions, 1 deletion —
+  `faults.py` (+4 fault names), `memory/store.py` (+`record_result`, existing functions unchanged), `run.py`
+  (+opt-in modes/flags; the only removed line makes the `request` argument optional, and learn mode errors if it is
+  missing). No change to any agent, tool, prompt, grader or the eval runner. **PASS**
+- **Check 2 — agent on the 4 dev cases**: **NOT RUN YET** — blocked by the free-tier embedding quota (1,000/day,
+  exhausted 2026-12-01 ~12:14 ET). Run `uv run python eval/ext_checks.py --regression` after the reset; merge only
+  if it prints 4/4.
+- Extension dev checks: `eval/results/dev/extensions/checks.jsonl` (10/11 pass; ext_interview_2 blocked by the same quota).

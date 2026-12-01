@@ -54,6 +54,27 @@ uv run python eval/validate_cases.py                   # check every case file w
 uv run python eval/answer_scripts/make_cases.py        # how the test/retrieval/memory cases and answers were made
 ```
 
+## Extensions after the evaluation freeze (opt-in; not part of the reported results)
+
+```bash
+uv run python run.py --mode practice "bending stress" --n 3        # Examiner: graded Core/Applied/Stretch problems
+uv run python run.py --mode interview --topic "heat transfer"       # mock interview (concept, hand calc, Fermi) + debrief
+uv run python run.py --mode interview --company "Boston Dynamics"   # questions tailored via Wikipedia (cited)
+uv run python run.py "teach me the Venturi effect" --diagrams       # Wikimedia Commons diagrams, vision-checked (score ≥ 2/3)
+uv run python run.py "teach me torsion" --pdf                       # also save output/<time>_learn_<slug>.pdf
+uv run python eval/ext_checks.py                                     # scripted dev checks → eval/results/dev/extensions/
+```
+- **Practice / interview grading**: numeric references come from pint code run in `python_exec` (never the LLM's
+  number); hand calcs ±2 % + units, Fermi estimates within ×10, concept answers by LLM with a rubric (labelled).
+  Interview: one follow-up probe after a weak answer; score 2 / 1 / 0; debrief in `output/interviews/`.
+- **Mastery**: `store.record_result` — correct +1, wrong −1, clamped 0–5; the score sets the mastery level the
+  Explainer already reads, so weak concepts reappear in PREREQ_GAPS. Misconceptions (latest 5) are stored.
+- **Diagrams**: 3 Commons query variants → ≤ 6 candidates → Gemini vision JSON (shows concept / labels readable /
+  notation consistent; score = number of yes). Cached in `output/cache/diagrams/` (gitignored). Failures → no diagram, run continues.
+- **PDF**: markdown → HTML (KaTeX for equations) → PDF with Playwright using the Edge browser already on Windows
+  (`playwright`, `markdown` pinned). If rendering fails the HTML is kept. `output/` is gitignored.
+- Faults for these: `--fault commons_down | vision_fail | pdf_missing`.
+
 ## Session mode (F2 memory)
 
 ```bash
