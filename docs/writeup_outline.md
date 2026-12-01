@@ -41,7 +41,7 @@ Handout §4.3 order. 6-page limit for §1–5; one page per feature outside the 
 
 ## 5. Limitations and next steps
 - 25 test cases → wide CIs; p95 is close to the slowest runs.
-- Cases and answers drafted with Claude Code (`eval/answer_scripts/make_cases.py`) — authorship line TODO.
+- Cases and answers drafted with Claude Code (`eval/answer_scripts/make_cases.py`), then reviewed and verified by me (PROTOCOL).
 - Retrieval gold labelled by keyword → favours lexical methods (ceiling effect in F1).
 - Free tier: forced flash-lite; network outage incidents.
 - Over-strict constants rule; Critic runs numeric check on teaching answers.
