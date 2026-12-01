@@ -27,6 +27,11 @@
 - `gemini-3.5-flash` — free tier 20 requests/day; everything runs on `gemini-3.5-flash-lite`.
 - No fixes after the freeze for the bugs the evaluation found (summariser network error, Wikipedia total deadline, constants rule) — documented as failures instead of changing frozen code.
 
+## Extensions (Examiner, mock interview, Diagram agent, PDF export)
+**Not built.** The request arrived at 15:47 ET with a 16:00 ET hard stop. Master was left unchanged at the
+evaluated, archived state rather than merging untested work. Planned design is in `DECISIONS.md`; build them on a
+separate `extensions` branch after submission, opt-in only, so the evaluated path stays identical to `eval-freeze`.
+
 ## Your checklist
 1. **Verify the cases**: skim `eval/cases/test/*.json`, `retrieval/`, `memory/` and the answers in `eval/answer_scripts/make_cases.py`.
 2. **Write the case-authorship lines** in `eval/PROTOCOL.md` (4 × "TODO (Andreas)"; say they were drafted with Claude Code and checked by you, if that is what happened). Commit + push.
