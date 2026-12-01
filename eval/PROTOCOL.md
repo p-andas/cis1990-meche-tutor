@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Follows CIS 1990 handout §4.2. Fields marked **TO FILL** are completed when the event happens.
+Follows CIS 1990 handout §4.2. Lines marked **TODO (Andreas)** are for the author to complete.
 
 ## Cases and authorship
 | Split | Location | Count | Written by | Use |
@@ -18,9 +18,15 @@ Test answers never appear in prompts, retrieval data or code. They are read only
 
 ## Freeze
 - Design, prompts and grading rules frozen at commit `ca14c7179c67e18faf807b1426423b6be2e76144`, tagged `eval-freeze` (2026-11-30).
-- Test results inspected: **TO FILL** times (each `stats.py` run = one inspection).
-- Changes after first inspecting test results: **TO FILL** (none / list). Any case tuned on is relabelled dev
-  and replaced with a fresh test case.
+- Test results inspected: 5 times — 1 progress check of saved rows during the run, then `stats.py` and `review.py`
+  twice each after all runs finished (plus reading individual failed traces for the failure analysis).
+- Changes after first inspecting test results: **none to the agent, prompts, cases or graders.** Analysis-only
+  changes: `stats.py` presentation (median column, outlier note, Wilson bounds clamped to [0, 1], column labels) and
+  `review.py` output file names. No case was tuned on.
+- Results commits: 212 rows at `ad17801`, 22 rows at `2bc068b` (resumed run, flagged dirty because `DECISIONS.md`
+  was being edited). `git diff eval-freeze 2bc068b -- agent prompts eval/graders.py eval/run_eval.py run.py ingest.py`
+  is empty: the evaluated code is identical to the freeze. Post-freeze commits add only `eval/run_all.py`
+  (orchestration) and documentation.
 
 ## Systems compared (same cases, same information, same limits)
 | System | What it is | Command |
@@ -43,9 +49,9 @@ index, Wikipedia rule and output format; it removes only planning and verificati
 | Temperature | Orchestrator 0.0, Critic 0.0, Explainer 0.3, baseline 0.3, single 0.3 |
 | Thinking | `thinking_level = low` for all calls |
 | Retry policy | up to 6 retries on 429 / 5xx / network errors, waits 2, 4, 8, 16, 32, 64 s; a per-day quota 429 is not retried; on 503 switch to the fallback model; 60 s timeout per request; SDK retries off. Wikipedia: 2 retries (1 s, 2 s), 10 s timeout |
-| Wikipedia data version | live MediaWiki API (en.wikipedia.org), accessed on the run dates below |
+| Wikipedia data version | live MediaWiki API (en.wikipedia.org), accessed 2026-11-30 and 2026-12-01 |
 | Course index | 18 PDFs → 341 chunks (`ingest.py`, 1200-char chunks, 200 overlap, page-bounded) |
-| Run dates | **TO FILL** (also stored per row as `run_date`) |
+| Run dates | test / retrieval / memory runs 2026-11-30 23:45 to 2026-12-01 10:28 (local time; per row `run_date`); dev runs 2026-11-30 |
 
 Every row in `eval/results/<split>/<system>/*.jsonl` stores the commit hash, a dirty flag, all settings above,
 per-call model / temperature / tokens / retries, and a trace path.
@@ -70,6 +76,14 @@ Wilson 95% interval per pass rate; paired counts (both / agent-only / other-only
 95% interval on the pass-rate difference (10,000 resamples of whole cases, seed 0) — inconclusive if it contains 0;
 mean and p95 latency; cost per task at list prices from `eval/prices.json` (source and date there).
 
+## Prices
+`eval/prices.json`: Gemini Developer API paid Standard tier, checked 2026-11-30 at
+https://ai.google.dev/gemini-api/docs/pricing. flash-lite $0.30 / $2.50 per 1M input / output tokens (thinking billed
+as output). Actual spend $0 (free tier).
+
 ## Known deviations
+- Network outage overnight 2026-11-30/12-01: the run driver crashed at memory_summary mem_013 (unsaved, re-run after
+  the network returned); mem_012 was saved as an `error` row and counts as a failure; agent_opt test_004 includes
+  a 31,308 s Wikipedia call (kept; reported with and without it). See `eval/failures.md` categories 7–8.
 - Dev runs on 2026-11-30 were partly made while `run_eval.py` was being edited, so some dev rows are marked
   `dirty: true`. Dev results are not reported as held-out evidence.

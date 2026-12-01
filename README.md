@@ -74,7 +74,7 @@ uv run python run.py "<question>" --session wall --memory full     # or none
 
 ```bash
 uv run python eval/stats.py --split test      # → eval/report.md   (pass rates, Wilson CIs, paired bootstrap, latency, cost)
-uv run python eval/review.py --split test     # → eval/failures.md, eval/f3_diffs.md
+uv run python eval/review.py --split test     # → eval/failures_auto.md, eval/f3_diffs_auto.md (raw lists; categorised: eval/failures.md, eval/f3_diffs.md)
 uv run python eval/retrieval_compare.py       # → eval/retrieval_report.md  (TF-IDF vs BM25 vs embeddings vs hybrid)
 ```
 

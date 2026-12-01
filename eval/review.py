@@ -1,8 +1,8 @@
 """Helpers for the failure analysis and F3 write-up, from saved results only.
 
     python eval/review.py --split test
-→ eval/failures.md    every failed case (all systems) with a one-line suspected cause, for manual categorising
-→ eval/f3_diffs.md    cases where agent and single-agent results differ, with trace paths
+→ eval/failures_auto.md    every failed case (all systems) with a one-line suspected cause, for manual categorising
+→ eval/f3_diffs_auto.md    cases where agent and single-agent results differ, with trace paths
 """
 import argparse
 import sys
@@ -53,7 +53,7 @@ def main() -> int:
             if not r["passed"]:
                 lines.append(f"| {s} | {r['id']} | {r['grader']} | {r['status']} | "
                              f"{suspected_cause(r).replace('|', '/')} |  | `{r['trace']}` |")
-    (ROOT / "eval" / f"failures{suffix}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "eval" / f"failures_auto{suffix}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
     agent = {r["id"]: r for r in load(args.split, "agent", "primary")}
@@ -67,7 +67,7 @@ def main() -> int:
             diff.append(f"| {cid} | {'pass' if a['passed'] else 'fail'} | {'pass' if b['passed'] else 'fail'} | "
                         f"{a['steps']} / {len(a['calls'])} | {b['steps']} / {len(b['calls'])} | "
                         f"`{a['trace']}` | `{b['trace']}` |")
-    (ROOT / "eval" / f"f3_diffs{suffix}.md").write_text("\n".join(diff) + "\n", encoding="utf-8")
+    (ROOT / "eval" / f"f3_diffs_auto{suffix}.md").write_text("\n".join(diff) + "\n", encoding="utf-8")
     print("\n" + "\n".join(diff))
     return 0
 

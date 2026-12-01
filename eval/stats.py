@@ -43,7 +43,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return (centre - half, centre + half)
+    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float]:
@@ -88,7 +88,7 @@ def section_paired(primary: dict, base: str = "agent", others=("baseline", "sing
            f"Same cases for both systems. Difference = {base} pass rate − other pass rate; "
            "95% CI from a paired bootstrap (10,000 resamples of whole cases, seed 0). "
            "If the CI includes 0 the comparison is **inconclusive**.", "",
-           "| Comparison | Both pass | Agent only | Other only | Both fail | Diff | 95% CI | Verdict |",
+           f"| Comparison | Both pass | {base} only | Other only | Both fail | Diff | 95% CI | Verdict |",
            "|---|---|---|---|---|---|---|---|"]
     agent = {r["id"]: r["passed"] for r in primary.get(base, [])}
     for other in others:
@@ -116,9 +116,9 @@ def section_latency_cost(primary: dict) -> list[str]:
            "with ~25 cases it is close to the slowest runs — a sample estimate, not a guarantee.", "",
            f"Cost = tokens × list price ({PRICES['source']}, checked {PRICES['checked']}); thinking tokens are "
            "billed as output. Embedding calls are excluded (token counts not returned). " + PRICES["free_tier"], "",
-           "| System | n | Mean latency (s) | p95 (s) | Mean excl. waits (s) | p95 excl. waits (s) | "
+           "| System | n | Mean latency (s) | Median (s) | p95 (s) | Mean excl. waits (s) | p95 excl. waits (s) | "
            "Mean LLM calls | Mean tokens in / out / thinking | Cost per task (USD) |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for s, rows in primary.items():
         if not rows:
             continue
@@ -126,9 +126,15 @@ def section_latency_cost(primary: dict) -> list[str]:
         nw = np.array([r["wall_minus_wait_s"] for r in rows])
         cost = np.array([row_cost(r) for r in rows])
         tin, tout, tth = (np.mean([r[k] for r in rows]) for k in ("tokens_in", "tokens_out", "tokens_thinking"))
-        out.append(f"| {s} | {len(rows)} | {w.mean():.1f} | {np.percentile(w, 95):.1f} | {nw.mean():.1f} | "
+        out.append(f"| {s} | {len(rows)} | {w.mean():.1f} | {np.median(w):.1f} | {np.percentile(w, 95):.1f} | {nw.mean():.1f} | "
                    f"{np.percentile(nw, 95):.1f} | {np.mean([len(r['calls']) for r in rows]):.1f} | "
                    f"{tin:.0f} / {tout:.0f} / {tth:.0f} | ${cost.mean():.5f} |")
+    flagged = [r for rows in primary.values() for r in rows if r["wall_s"] > 600]
+    for r in flagged:
+        rest = [x["wall_s"] for x in primary[r["system"]] if x is not r]
+        out += ["", f"⚠️ {r['system']} {r['id']} took {r['wall_s']:.0f} s (a tool call hung across a network outage / "
+                f"machine sleep). It stays in the primary results; {r['system']} mean excluding it = "
+                f"{np.mean(rest):.1f} s, p95 = {np.percentile(rest, 95):.1f} s."]
     out += ["", "Prices used:", ""]
     for m, p in PRICES["models"].items():
         out.append(f"- `{m}`: ${p['input']} in" + (f" / ${p['output']} out" if "output" in p else "") +

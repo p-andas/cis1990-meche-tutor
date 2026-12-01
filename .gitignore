@@ -15,3 +15,6 @@ index/*
 eval/.memory_tmp.json
 traces/*
 !traces/samples/
+
+# Gradescope archive (regenerate with the commands in STATUS.md)
+dist/

@@ -17,7 +17,7 @@ One primary run per case per system. 95% CI = Wilson score interval.
 
 Same cases for both systems. Difference = agent pass rate − other pass rate; 95% CI from a paired bootstrap (10,000 resamples of whole cases, seed 0). If the CI includes 0 the comparison is **inconclusive**.
 
-| Comparison | Both pass | Agent only | Other only | Both fail | Diff | 95% CI | Verdict |
+| Comparison | Both pass | agent only | Other only | Both fail | Diff | 95% CI | Verdict |
 |---|---|---|---|---|---|---|---|
 | agent vs baseline (n=4) | 3 | 1 | 0 | 0 | 25.0% | 0.0% – 75.0% | inconclusive |
 | agent vs single (n=4) | 4 | 0 | 0 | 0 | 0.0% | 0.0% – 0.0% | inconclusive |
@@ -29,12 +29,12 @@ Latency = wall-clock time of one case from request to final answer, measured wit
 
 Cost = tokens × list price (https://ai.google.dev/gemini-api/docs/pricing (redirects to https://aistudio.google.com/docs/pricing), checked 2026-11-30); thinking tokens are billed as output. Embedding calls are excluded (token counts not returned). All runs used the free tier (actual spend $0). Costs below are what the same tokens would cost at list prices.
 
-| System | n | Mean latency (s) | p95 (s) | Mean excl. waits (s) | p95 excl. waits (s) | Mean LLM calls | Mean tokens in / out / thinking | Cost per task (USD) |
-|---|---|---|---|---|---|---|---|---|
-| agent | 4 | 8.0 | 12.2 | 8.0 | 12.2 | 2.5 | 6373 / 909 / 720 | $0.00598 |
-| baseline | 4 | 4.8 | 9.1 | 4.1 | 6.6 | 1.0 | 4976 / 632 / 461 | $0.00422 |
-| single | 4 | 7.8 | 12.2 | 6.3 | 7.1 | 3.8 | 20686 / 1006 / 0 | $0.00872 |
-| agent_opt | 4 | 128.1 | 419.8 | 120.6 | 394.3 | 2.8 | 4760 / 964 / 561 | $0.00524 |
+| System | n | Mean latency (s) | Median (s) | p95 (s) | Mean excl. waits (s) | p95 excl. waits (s) | Mean LLM calls | Mean tokens in / out / thinking | Cost per task (USD) |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | 4 | 8.0 | 7.7 | 12.2 | 8.0 | 12.2 | 2.5 | 6373 / 909 / 720 | $0.00598 |
+| baseline | 4 | 4.8 | 3.2 | 9.1 | 4.1 | 6.6 | 1.0 | 4976 / 632 / 461 | $0.00422 |
+| single | 4 | 7.8 | 6.8 | 12.2 | 6.3 | 7.1 | 3.8 | 20686 / 1006 / 0 | $0.00872 |
+| agent_opt | 4 | 128.1 | 7.0 | 419.8 | 120.6 | 394.3 | 2.8 | 4760 / 964 / 561 | $0.00524 |
 
 Prices used:
 
