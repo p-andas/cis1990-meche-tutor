@@ -41,6 +41,14 @@ Practice mode (Examiner), mock interview, Diagram agent (+ matplotlib plot fallb
 | faults commons_down / vision_fail / pdf_missing | PASS |
 | strict teaching (`--strict`) vs default, 6 dev topics | spec score 82% → 100%; design rationale 0/6 → 6/6 |
 
+Also added after live testing (all on master):
+- **Automatic backups**: model chain (3.5-flash-lite → 3.1-flash-lite → 3.8-flash → 3.5-flash) on daily quota / 404 / 503;
+  BM25 course search when the embedding quota is gone. 0 of 254 evaluated rows hit these paths.
+- **Interview fixes**: follow-ups graded on their own rubric, feedback shown, engineering shorthand accepted.
+- **Diagram explanations**: diagram type, key for every label, how to read it (same vision call).
+- **PDF fixes**: images embedded (no broken links), clickable `file:///` links.
+- **Output layout**: `output/<learn|practice|interviews>/<Topic>/<Label> (date).pdf`.
+
 Protection: diff vs `eval-freeze` additive-only (PASS); agent dev regression 3/4 — dev_004 failed on the Gemini
 embedding quota 429 only. **Merged with a logged waiver** (your choice). After the quota resets (~03:00 ET):
 `uv run python eval/ext_checks.py --regression` → expect 4/4; if not, `git revert -m 1 93f68d3` (the merge commit).
