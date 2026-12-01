@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 import time
+from urllib.parse import urlparse
 
 import requests
 from google.genai import types
@@ -64,7 +65,7 @@ def search(concept: str, trace: list) -> list[dict]:
 
 def download(c: dict) -> tuple[bytes, str]:
     """Image bytes + MIME type, cached on disk by URL hash."""
-    ext = c["image_url"].rsplit(".", 1)[-1].lower()
+    ext = urlparse(c["image_url"]).path.rsplit(".", 1)[-1].lower()     # ignore ?utm_... query strings
     mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}.get(ext, "image/png")
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"{hashlib.sha1(c['image_url'].encode()).hexdigest()[:16]}.{ext}"

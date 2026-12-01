@@ -7,7 +7,9 @@
   no separate browser download is needed; it falls back to Playwright's own Chromium if installed.
 If rendering fails, the HTML file is kept and a clear message is returned — never a crash.
 """
+import base64
 import html
+import mimetypes
 import re
 from pathlib import Path
 
@@ -38,23 +40,37 @@ def _protect_math(text: str) -> tuple[str, list[str]]:
     return re.sub(r"\$\$.+?\$\$|\$[^$\n]+?\$", keep, text, flags=re.DOTALL), found
 
 
+def _inline_images(text: str) -> str:
+    """Replace ![alt](local file) with an <img> holding the image bytes (base64), so the PDF never depends on
+    file paths (spaces in "CIS 1990" broke them). Web URLs and missing files are left unchanged."""
+    def embed(m):
+        alt, src = m.group(1), m.group(2).strip("<>")
+        path = Path(src)
+        if src.startswith("http") or not path.is_file():
+            return m.group(0)
+        mime = mimetypes.guess_type(path.name)[0] or "image/png"
+        data = base64.b64encode(path.read_bytes()).decode()
+        return f'<img alt="{html.escape(alt)}" src="data:{mime};base64,{data}">'
+    return re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", embed, text)
+
+
 def to_html(md_text: str, title: str) -> str:
     import markdown
-    protected, maths = _protect_math(md_text)
+    protected, maths = _protect_math(_inline_images(md_text))
     body = markdown.markdown(protected, extensions=["tables", "fenced_code"])
     for i, m in enumerate(maths):
         body = body.replace(f"@@MATH{i}@@", html.escape(m))
-    body = re.sub(r'src="([A-Za-z]:[\\/][^"]+)"', lambda m: f'src="{Path(m.group(1)).as_uri()}"', body)  # local images
     return PAGE.format(title=html.escape(title), katex=KATEX, body=body)
 
 
 def to_pdf(md_text: str, out_path: Path, title: str = "MechE Tutor") -> tuple[Path | None, str]:
     """Write <out>.html and <out>.pdf. Returns (pdf path or None, message)."""
+    out_path = Path(out_path).resolve()                 # absolute → valid file:// links
     out_path.parent.mkdir(parents=True, exist_ok=True)
     html_path = out_path.with_suffix(".html")
     html_path.write_text(to_html(md_text, title), encoding="utf-8")
     if "pdf_missing" in faults.ACTIVE:
-        return None, f"PDF renderer unavailable (injected fault) — HTML saved at {html_path}"
+        return None, f"PDF renderer unavailable (injected fault) — HTML saved: {html_path.as_uri()}"
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -72,6 +88,6 @@ def to_pdf(md_text: str, out_path: Path, title: str = "MechE Tutor") -> tuple[Pa
             page.pdf(path=str(pdf_path), format="A4", print_background=True,
                      margin={"top": "16mm", "bottom": "16mm", "left": "14mm", "right": "14mm"})
             browser.close()
-        return pdf_path, f"PDF saved at {pdf_path}"
+        return pdf_path, f"PDF saved (Ctrl+click to open): {pdf_path.as_uri()}"
     except Exception as e:
-        return None, f"PDF export failed ({type(e).__name__}: {str(e)[:120]}) — HTML saved at {html_path}"
+        return None, f"PDF export failed ({type(e).__name__}: {str(e)[:120]}) — HTML saved: {html_path.as_uri()}"

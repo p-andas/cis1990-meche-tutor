@@ -8,6 +8,21 @@
       "fluid statics"
     ]
   },
+  "conduction": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "misconceptions": [
+      "no answer"
+    ],
+    "prereqs": [],
+    "score": 0
+  },
+  "fin_efficiency": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "prereqs": [],
+    "score": 0
+  },
   "hoop stress": {
     "last_seen": "2026-11-30",
     "mastery": "seen",
@@ -25,6 +40,27 @@
       "truss structures"
     ]
   },
+  "overturning moment estimation": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "prereqs": [],
+    "score": 0
+  },
+  "radiation": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "prereqs": [],
+    "score": 0
+  },
+  "rankine cycle": {
+    "last_seen": "2026-12-01",
+    "mastery": "seen",
+    "prereqs": [
+      "first law of thermodynamics",
+      "property tables",
+      "second law of thermodynamics"
+    ]
+  },
   "shear stress": {
     "last_seen": "2026-11-11",
     "mastery": "seen",
@@ -38,5 +74,20 @@
       "shear stress formula",
       "stress concentration"
     ]
+  },
+  "static determinacy": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "misconceptions": [
+      "incomplete understanding of statically indeterminate structures and criteria"
+    ],
+    "prereqs": [],
+    "score": 0
+  },
+  "truss member force": {
+    "last_seen": "2026-12-01",
+    "mastery": "unseen",
+    "prereqs": [],
+    "score": 0
   }
 }

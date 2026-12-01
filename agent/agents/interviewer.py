@@ -101,7 +101,7 @@ def interview(topic: str = "", company: str | None = None, n: int = 5, ask=input
 
     path = save_debrief(topic, company, results, state)
     total = sum(r["score"] for r in results)
-    show(f"\nInterview score {total}/{2 * len(results)}. Debrief → {path}")
+    show(f"\nInterview score {total}/{2 * len(results)}. Debrief (Ctrl+click): {(config.ROOT / path).as_uri()}")
     state.log("interview_end", results=results, path=path)
     return {"state": state, "questions": questions, "results": results, "path": path,
             "markdown": (config.ROOT / path).read_text(encoding="utf-8")}
