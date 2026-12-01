@@ -11,7 +11,7 @@ data/*
 !data/.gitkeep
 index/*
 !index/.gitkeep
-eval/results/*
-!eval/results/.gitkeep
+# per-case copy of eval/memory_snapshot.json
+eval/.memory_tmp.json
 traces/*
 !traces/samples/

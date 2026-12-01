@@ -9,6 +9,7 @@ Checks, in order:
 Returns a verdict dict; issues are fed back to the Explainer as revision instructions.
 """
 import re
+import time
 
 from agent import config, faults, kb, llm
 from agent.fields import strip_footer
@@ -36,8 +37,10 @@ def _recompute(state: RunState) -> dict:
     for attempt in range(2):
         code = _code_from(llm.generate(prompt, system=CODE_SYSTEM, agent="critic", trace=state.trace,
                                        temperature=0.0))
+        t0 = time.perf_counter()
         out = python_exec(code)
-        state.log("tool", agent="critic", tool="python_exec", code=code, result=out)
+        state.log("tool", agent="critic", tool="python_exec", code=code, result=out,
+                  ok=out.get("returncode") == 0, error=out.get("error"), latency_s=round(time.perf_counter() - t0, 2))
         result_lines = [ln for ln in out.get("stdout", "").splitlines() if ln.startswith("RESULT:")]
         q = parse_quantity(result_lines[-1].removeprefix("RESULT:")) if result_lines else None
         if q is not None:
