@@ -106,5 +106,6 @@ Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent
   interview) blocked by the embedding quota and a Wikimedia HTTP 429 rate limit.
 - Strict teaching mode (added after the merge): flag-guarded hooks in `explainer.py` and `critic.py`
   (`if config.STRICT_TEACHING:` — default False), new `agent/teach_check.py`, `--strict` in run.py, `agent_strict`
-  in run_eval. No lines removed from evaluated files; default behaviour unchanged. Dev-only comparison:
+  in run_eval. The only modified lines are two import lines that also import teach_check; default behaviour
+  unchanged. Dev-only comparison:
   `eval/results/dev/extensions/teach_compare.jsonl`.
