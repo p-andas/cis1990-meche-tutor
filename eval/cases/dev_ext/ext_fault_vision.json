@@ -1,0 +1,10 @@
+{
+ "id": "ext_fault_vision",
+ "feature": "diagram",
+ "fault": "vision_fail",
+ "args": {
+  "concept": "Venturi effect",
+  "explanation": "Bernoulli in a converging pipe."
+ },
+ "expect": "completes; no diagram selected; errors listed"
+}

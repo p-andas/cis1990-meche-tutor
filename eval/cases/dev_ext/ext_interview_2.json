@@ -1,0 +1,12 @@
+{
+ "id": "ext_interview_2",
+ "feature": "interview",
+ "args": {
+  "topic": "",
+  "company": "Boston Dynamics",
+  "n": 3
+ },
+ "script": "wrong",
+ "seed": {},
+ "expect": "follow-up asked for every question; Wikipedia context used; debrief written"
+}

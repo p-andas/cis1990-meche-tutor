@@ -1,0 +1,9 @@
+{
+ "id": "ext_diagram_1",
+ "feature": "diagram",
+ "args": {
+  "concept": "truss method of joints",
+  "explanation": "A truss is made of two-force members joined at pins. At each joint, sum of forces in x and y is zero."
+ },
+ "expect": "a diagram with vision score >= 2 is selected"
+}

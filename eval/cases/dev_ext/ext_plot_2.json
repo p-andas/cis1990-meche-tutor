@@ -1,0 +1,10 @@
+{
+ "id": "ext_plot_2",
+ "feature": "diagram",
+ "fault": "vision_fail",
+ "args": {
+  "concept": "method of joints procedure",
+  "explanation": "Isolate each pin, draw its free-body diagram, apply sum Fx = 0 and sum Fy = 0."
+ },
+ "expect": "no image passes and the concept is a procedure \u2192 no plot; message says it is not plottable"
+}

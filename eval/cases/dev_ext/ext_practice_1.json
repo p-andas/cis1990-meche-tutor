@@ -1,0 +1,18 @@
+{
+ "id": "ext_practice_1",
+ "feature": "practice",
+ "args": {
+  "concept": "average normal stress",
+  "n": 3
+ },
+ "script": "correct",
+ "seed": {
+  "average normal stress": {
+   "mastery": "seen",
+   "prereqs": [],
+   "last_seen": null,
+   "score": 2
+  }
+ },
+ "expect": "all answers graded correct; mastery score goes up"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "ext_interview_1",
+ "feature": "interview",
+ "args": {
+  "topic": "statics and strength of materials",
+  "company": null,
+  "n": 3
+ },
+ "script": "correct",
+ "seed": {},
+ "expect": "every question scores 2/2; debrief file written"
+}

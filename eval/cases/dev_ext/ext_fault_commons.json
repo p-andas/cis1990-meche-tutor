@@ -1,0 +1,10 @@
+{
+ "id": "ext_fault_commons",
+ "feature": "diagram",
+ "fault": "commons_down",
+ "args": {
+  "concept": "Venturi effect",
+  "explanation": "Bernoulli in a converging pipe."
+ },
+ "expect": "completes; no diagram; clear message"
+}

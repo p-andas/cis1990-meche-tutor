@@ -42,3 +42,22 @@ def mark_seen(concept: str, prereqs: list[str]) -> dict:
     entry["last_seen"] = datetime.date.today().isoformat()
     save(store)
     return entry
+
+
+# --- Practice / interview results (post-freeze extension; the learn path above is unchanged) -------------
+# Rule: correct answer → score +1, wrong → score −1, clamped to 0–5. The score sets the mastery level the
+# Explainer already reads, so a concept that drops to 0 is flagged again in PREREQ_GAPS.
+SCORE_TO_LEVEL = ["unseen", "seen", "seen", "nearly", "nearly", "nailed"]   # index = score 0..5
+
+
+def record_result(concept: str, correct: bool, misconception: str | None = None) -> dict:
+    store = load()
+    entry = store.setdefault(_key(concept), {"mastery": "unseen", "prereqs": [], "last_seen": None})
+    score = entry.get("score", LEVELS.index(entry["mastery"]))     # first time: start from the current level
+    score = max(0, min(5, score + (1 if correct else -1)))
+    entry["score"], entry["mastery"] = score, SCORE_TO_LEVEL[score]
+    entry["last_seen"] = datetime.date.today().isoformat()
+    if misconception and not correct:
+        entry["misconceptions"] = (entry.get("misconceptions", []) + [misconception])[-5:]   # keep the latest 5
+    save(store)
+    return entry

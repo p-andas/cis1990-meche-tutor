@@ -5,8 +5,11 @@ description = "CIS 1990 final project: multi-agent MechE learning + interview-pr
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "google-genai>=3.2.0",
+    "markdown>=3.11.4",
+    "matplotlib>=3.11.2",
     "numpy>=2.4.6",
     "pint>=0.25.3",
+    "playwright>=1.65.2",
     "pypdf>=7.0.1",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",

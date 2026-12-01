@@ -1,0 +1,8 @@
+{
+ "id": "ext_pdf_2",
+ "feature": "pdf",
+ "args": {
+  "source": "dev_result:dev_001"
+ },
+ "expect": "PDF with equations and a table exists and is non-empty"
+}

@@ -45,7 +45,7 @@ Handout §4.3 order. 6-page limit for §1–5; one page per feature outside the 
 - Retrieval gold labelled by keyword → favours lexical methods (ceiling effect in F1).
 - Free tier: forced flash-lite; network outage incidents.
 - Over-strict constants rule; Critic runs numeric check on teaching answers.
-- Cut scope: Examiner agent (graded questions + mastery updates), Diagram agent, PDF/document export, interview mode, web search beyond Wikipedia.
+- Cut scope: web search beyond Wikipedia. (Examiner, interview, diagrams, PDF were added after the freeze — see Extensions.)
 - Mastery only moves unseen → seen.
 
 ---
@@ -73,3 +73,15 @@ Handout §4.3 order. 6-page limit for §1–5; one page per feature outside the 
 - Architecture (2): JSONL per run (`traces/`, `eval/results/**/traces/`); searched by `eval/stats.py` / `review.py`.
 - Evaluation (2): bottleneck from dev traces = Explainer (88.7% of LLM time, 98.5% of cost). Fix: `agent_opt` drops §11 examples → Explainer input 5,901 → 4,434 tokens/call (−25%) but 23/25 vs 25/25 (inconclusive), more revisions (4 vs 2 cases), latency not improved (median 8.8 vs 6.9 s) → fair negative result; kept the full spec.
 - Analysis (2): by step type (test, agent): orchestrator 31.7% of LLM time / 3.1% cost; explainer 61.9% / 92.0%; critic 6.3% / 4.9%; tools kb_search 0.24 s, python_exec 1.12 s, wikipedia 4.95 s.
+
+---
+
+## Extensions after evaluation freeze (not part of reported test results)
+- All opt-in (`--mode practice|interview`, `--diagrams`, `--pdf`); default `run.py` path and `eval/run_eval.py` unchanged — `git diff eval-freeze` on evaluated files is additive only (PROTOCOL "Post-freeze extensions").
+- Examiner (`agent/agents/examiner.py`): n problems Core/Applied/Stretch from kb excerpts (cited); references from pint code in python_exec; numeric ±2 % + units, conceptual by LLM rubric (labelled); mastery +1/−1 clamp 0–5.
+- Mock interview (`agent/agents/interviewer.py`): concept / hand calc / Fermi (×10 band); one follow-up probe; score 2/1/0; company tailoring via Wikipedia; debrief markdown.
+- Diagram agent (`agent/agents/diagram.py`): Commons, 3 query variants, ≤ 6 candidates, Gemini vision JSON score 0–3, keep ≥ 2 with attribution; otherwise a matplotlib plot when the concept is a numeric relation (values from python_exec), else "no diagram".
+- PDF export (`agent/export.py`): markdown → HTML (KaTeX) → PDF via Playwright + Edge.
+- Dev checks (`eval/results/dev/extensions/checks.jsonl`, 12/13): practice 2/2 (mastery 2→5 / 3→0); interview 1/2 (company case blocked by embedding quota + Wikimedia 429); diagrams 2/2 (truss "Method of Joints" 3/3; Venturi 2/3); plot fallback 2/2 (drag vs speed plotted; procedure correctly not plotted); PDF 2/2 (~190 KB); faults 3/3.
+- Protection: diff vs eval-freeze additive-only; agent dev regression 3/4 (dev_004 lost to the quota 429) — merged with a logged waiver.
+- Findings: generated reference code sometimes dropped units or redefined the pint registry (fixed: declared unit attached, registry lines stripped); vision check is lenient (an astronaut photo on a truss scored 2/3); free-tier embedding quota (1,000/day) ran out during the checks.

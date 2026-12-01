@@ -18,7 +18,13 @@ uv run python run.py "My wall is 0.2 m thick, area 3 m^2, k = 0.9 W/(m K)." --se
 uv run python run.py "Correction: it is 0.25 m thick. The temperature difference is 25 K. What is the heat rate?" --session demo
 #   → agent/memory/sessions/demo.json holds turns, summary, facts
 
-# 4. evidence (no model calls)
+# 4. extensions (after the freeze; opt-in)
+uv run python run.py --mode practice "average normal stress" --n 3
+uv run python run.py --mode interview --company "Boston Dynamics" --n 3
+uv run python run.py "teach me the Venturi effect" --diagrams --pdf
+uv run python run.py "teach me the Venturi effect" --diagrams --fault commons_down
+
+# 5. evidence (no model calls)
 uv run python eval/stats.py              # eval/report.md
 uv run python eval/validate_cases.py
 ```
@@ -43,6 +49,10 @@ Saved per-case evidence: `eval/results/<split>/<system>/primary.jsonl` (one row 
 | Session memory | `agent/memory/session.py:77` (`context`), `:60` (`compress`) | over 1500 tokens → summarise all but last 2 turns into summary + facts |
 | Baseline / single agent | `agent/agents/baseline.py`, `agent/agents/single.py` | one-call RAG; one LLM with all tools via function calling |
 | Graders | `eval/graders.py:9,19,33,39` | numeric ±2% (pint), citation source/prefix, needs_info, keywords |
+| Examiner (practice) | `agent/agents/examiner.py` (`write_problems`, `practice`) | LLM writes problems + pint code; python_exec gives references; grades; `store.record_result` |
+| Mock interview | `agent/agents/interviewer.py` | concept / hand calc / Fermi; one follow-up; score 2/1/0; debrief markdown |
+| Diagram agent | `agent/agents/diagram.py` (`search`, `score`, `run`) | Commons search → vision JSON score 0–3 → keep ≥ 2 with attribution |
+| PDF export | `agent/export.py` (`to_pdf`) | markdown → HTML (KaTeX) → Playwright + Edge → PDF |
 | Stats | `eval/stats.py` (`wilson`, `paired_bootstrap`) | Wilson score interval; 10,000 resamples of whole case pairs |
 
 ## Likely questions — short answers

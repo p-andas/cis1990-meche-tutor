@@ -87,3 +87,20 @@ as output). Actual spend $0 (free tier).
   a 31,308 s Wikipedia call (kept; reported with and without it). See `eval/failures.md` categories 7–8.
 - Dev runs on 2026-11-30 were partly made while `run_eval.py` was being edited, so some dev rows are marked
   `dirty: true`. Dev results are not reported as held-out evidence.
+
+## Post-freeze extensions (not part of the reported results)
+Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent and PDF export — all opt-in.
+- **Check 1 — diff of evaluated pipeline files vs `eval-freeze`** (`orchestrator, researcher, explainer, critic,
+  baseline, single, llm, kb, config, fields, units, state, faults, tools/, memory/store, memory/session, prompts/,
+  run.py, eval/run_eval.py, eval/graders.py, ingest.py`): 3 files changed, 83 insertions, 1 deletion —
+  `faults.py` (+4 fault names), `memory/store.py` (+`record_result`, existing functions unchanged), `run.py`
+  (+opt-in modes/flags; the only removed line makes the `request` argument optional, and learn mode errors if it is
+  missing). No change to any agent, tool, prompt, grader or the eval runner. **PASS**
+- **Check 2 — agent on the 4 dev cases** (`uv run python eval/ext_checks.py --regression`, commit `590b158`,
+  2026-12-01 12:31 ET): **3/4** — dev_001, dev_002, dev_003 pass; dev_004 failed because both its kb_search and its
+  Wikipedia call hit the Gemini free-tier **embedding quota** (HTTP 429, "exceeded your current quota"), not because of
+  a code change (`eval/results/dev/extensions/regression_agent.jsonl`, trace `traces/regression_dev_004.jsonl`).
+  **Waiver (author's decision, 2026-12-01):** merged on the strength of check 1 (additive-only diff) plus 3/4 with the
+  4th failing on infrastructure. Rerun after the quota resets; if it is not 4/4, revert the merge commit.
+- Extension dev checks: `eval/results/dev/extensions/checks.jsonl` — 12/13 pass; ext_interview_2 (company-tailored
+  interview) blocked by the embedding quota and a Wikimedia HTTP 429 rate limit.
