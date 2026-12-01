@@ -76,13 +76,47 @@ Handout §4.3 order. 6-page limit for §1–5; one page per feature outside the 
 
 ---
 
-## Extensions after evaluation freeze (not part of reported test results)
-- All opt-in (`--mode practice|interview`, `--diagrams`, `--pdf`); default `run.py` path and `eval/run_eval.py` unchanged — `git diff eval-freeze` on evaluated files is additive only (PROTOCOL "Post-freeze extensions").
-- Examiner (`agent/agents/examiner.py`): n problems Core/Applied/Stretch from kb excerpts (cited); references from pint code in python_exec; numeric ±2 % + units, conceptual by LLM rubric (labelled); mastery +1/−1 clamp 0–5.
-- Mock interview (`agent/agents/interviewer.py`): concept / hand calc / Fermi (×10 band); one follow-up probe; score 2/1/0; company tailoring via Wikipedia; debrief markdown.
-- Diagram agent (`agent/agents/diagram.py`): Commons, 3 query variants, ≤ 6 candidates, Gemini vision JSON score 0–3, keep ≥ 2 with attribution; otherwise a matplotlib plot when the concept is a numeric relation (values from python_exec), else "no diagram".
-- PDF export (`agent/export.py`): markdown → HTML (KaTeX) → PDF via Playwright + Edge.
-- Dev checks (`eval/results/dev/extensions/checks.jsonl`, 12/13): practice 2/2 (mastery 2→5 / 3→0); interview 1/2 (company case blocked by embedding quota + Wikimedia 429); diagrams 2/2 (truss "Method of Joints" 3/3; Venturi 2/3); plot fallback 2/2 (drag vs speed plotted; procedure correctly not plotted); PDF 2/2 (~190 KB); faults 3/3.
-- Protection: diff vs eval-freeze additive-only; agent dev regression 3/4 (dev_004 lost to the quota 429) — merged with a logged waiver.
-- Findings: generated reference code sometimes dropped units or redefined the pint registry (fixed: declared unit attached, registry lines stripped); vision check is lenient (an astronaut photo on a truss scored 2/3); free-tier embedding quota (1,000/day) ran out during the checks.
-- Strict teaching (`--strict`): checklist at prompt end + 10 code-checked spec rules → Critic revisions. Saved test answers scored 0.73 on these rules (rationale missing 24/25); dev comparison on 6 non-test topics: 82% → 100%, design rationale 0/6 → 6/6, drafts 1.7 → 1.8, time 14.5 → 12.7 s (`eval/teach_compare.py`).
+## 6. Additional modes added after the evaluation (put at the end; ~½–1 page)
+Suggested framing: same agent, same `run.py`; these optional modes were added after the evaluation freeze, checked on
+dev cases only, and are **not** part of the reported test results (evaluated code unchanged — PROTOCOL "Post-freeze extensions").
+
+**What each mode does (one bullet per mode in the write-up)**
+- **Practice mode** — `run.py --mode practice "<concept>"` (`agent/agents/examiner.py`)
+  - Writes Core / Applied / Stretch problems from the course excerpts (cited).
+  - Reference answers computed in python_exec with pint, never taken from the LLM.
+  - Grading: numbers ±2 % with a unit check (code); concept answers by LLM with a rubric (labelled as such).
+  - Updates mastery: correct +1, wrong −1, clamped 0–5 → weak concepts reappear as PREREQ_GAPS in later lessons.
+- **Mock interview** — `run.py --mode interview [--company X]` (`agent/agents/interviewer.py`)
+  - Mix of "why" concept questions, hand calcs (±2 %) and Fermi estimates (within ×10).
+  - One follow-up probe after a weak answer, graded on its own rubric; score 2 / 1 / 0 per question.
+  - `--company`: questions tailored using Wikipedia (cited). Debrief saved to `output/interviews/<Company>/`.
+- **Diagrams** — `--diagrams` (`agent/agents/diagram.py`)
+  - Searches Wikimedia Commons; a vision check scores each image 0–3 (shows concept / labels readable / notation consistent); keeps ≥ 2, with source, author, licence.
+  - Explains each diagram: type, key for every label (translated), how to read it.
+  - Fallback: if no image qualifies, draws a matplotlib plot when the concept is a numeric relation (values from python_exec).
+- **PDF export** — `--pdf` (`agent/export.py`): markdown → HTML (KaTeX equations, embedded images) → PDF via Playwright + Edge; saved to `output/<mode>/<Topic>/`.
+- **Strict teaching** — `--strict` (`agent/teach_check.py`): checklist at the end of the prompt + 10 code-checked revision-guide rules fed back through the Critic.
+- **Automatic backups** (always on, failure path only): model chain 3.5-flash-lite → 3.1-flash-lite → 3.8-flash → 3.5-flash on daily quota / overload; BM25 course search when the embedding quota is gone.
+
+**Evidence (dev checks only — `eval/results/dev/extensions/`)**
+| Check | Result |
+|---|---|
+| Practice: correct / wrong answers | mastery 2 → 5 / 3 → 0 |
+| Interview (no company) | all three question types 2/2; debrief written |
+| Interview (company) | blocked by API quota on the day |
+| Diagrams (truss, Venturi) | best image 3/3, 2/3 |
+| Plot fallback | drag-vs-speed plotted; a procedure correctly not plotted |
+| PDF export | ~190 KB PDFs with rendered equations, tables, images |
+| Injected faults (Commons down, vision fails, no PDF renderer) | all complete with a clear message |
+| Strict vs default teaching, 6 non-test topics | spec compliance 82 % → 100 %; design-rationale tip 0/6 → 6/6 |
+| Total | 12 / 13 checks pass |
+
+**What testing these modes found (good material for one short paragraph)**
+- Generated answer code sometimes dropped units or redefined the unit registry → fixed (declared unit attached, registry lines stripped).
+- Interview follow-ups were first graded against the wrong rubric (a correct answer scored 0) → fixed after a live test.
+- Wikimedia thumbnail URLs broke image file names in PDFs → fixed (images embedded).
+- The vision check is lenient (a photo of an astronaut on a truss scored 2/3).
+- Free-tier limits: 500 generation and 1,000 embedding requests per day per model were used up → motivated the automatic backups.
+- Saved test answers followed only 73 % of the revision-guide rules (design rationale missing in 24/25) → motivated strict mode.
+
+**Limitation to state:** these modes were not evaluated on a held-out set; the rerun of the 4 dev cases after the merge was 3/4, with the 4th lost to the API quota (waiver recorded in PROTOCOL).
