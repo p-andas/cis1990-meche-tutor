@@ -24,6 +24,7 @@ WRITER = """You run a mechanical/hardware engineering technical interview. Retur
            Last line: print('RESULT:', result)", "unit": "handcalc/fermi only: unit of the answer, e.g. kW",
   "rubric": "1-3 points a strong answer contains", "model_answer": "what a strong candidate would say",
   "follow_up": "one probing question to ask if the first answer is weak",
+  "follow_up_rubric": "1-2 points a good answer to the follow-up contains",
   "citations": ["wiki:... ids from COMPANY CONTEXT, if used"]}]}
 Mix the kinds (roughly: 2 concept, 2 handcalc, 1 fermi per 5). Hand calcs state every input with units.
 Fermi questions ask for an estimate with units (e.g. "estimate the power of ..."). Tailor to the company context if given."""
@@ -78,15 +79,21 @@ def interview(topic: str = "", company: str | None = None, n: int = 5, ask=input
         first = grade(q, answer, state)
         score, follow, follow_grade = (2, None, None) if first["correct"] else (0, None, None)
         if not first["correct"]:
+            show(f"  Not quite — {first['feedback']}")
             follow = q.get("follow_up") or "Can you walk me through your reasoning?"
             show(f"  Follow-up: {follow}")
-            follow_answer = ask(f"Your answer to the follow-up: ", {**q, "follow_up_asked": True})
-            follow_grade = grading.grade_concept(follow, q.get("rubric", ""), q.get("model_answer", ""),
-                                                 follow_answer, state.trace, "interviewer")
+            follow_answer = ask("Your answer to the follow-up: ", {**q, "follow_up_asked": True})
+            # judged on the follow-up's own rubric, with both answers in view (not the full original rubric)
+            follow_grade = grading.grade_concept(
+                f"{q['question']}\nFOLLOW-UP QUESTION: {follow}",
+                q.get("follow_up_rubric") or "A sound, relevant answer to the follow-up question.",
+                q.get("model_answer", ""), f"First answer: {answer}\nFollow-up answer: {follow_answer}",
+                state.trace, "interviewer")
             score = 1 if follow_grade["correct"] else 0
+            show(f"  Follow-up {'✅ recovered' if score else '❌ missed'} — {follow_grade['feedback']}")
         if score != 1:
             store.record_result(q.get("concept", topic or "interview"), score == 2, first.get("misconception"))
-        show(f"  Score {score}/2 — {first['feedback']}")
+        show(f"  Score {score}/2" + (f" — {first['feedback']}" if score == 2 else ""))
         results.append({"kind": q["kind"], "concept": q.get("concept"), "question": q["question"], "answer": answer,
                         "first": first, "follow_up": follow, "follow_up_grade": follow_grade, "score": score,
                         "reference": grading.fmt(q["reference"]) if q.get("reference") is not None else None,
@@ -114,7 +121,8 @@ def save_debrief(topic: str, company: str | None, results: list[dict], state: Ru
         if r["reference"]:
             md.append(f"**Reference value:** {r['reference']} (computed in python_exec)")
         if r["follow_up"]:
-            md.append(f"**Follow-up:** {r['follow_up']} → {'recovered' if r['score'] == 1 else 'missed'}")
+            md.append(f"**Follow-up:** {r['follow_up']} → {'recovered' if r['score'] == 1 else 'missed'}"
+                      f" ({r['follow_up_grade']['graded_by']}: {r['follow_up_grade']['feedback']})")
         md += [f"**Model answer:** {r['model_answer']}", ""]
         if r["citations"]:
             md += [f"Sources: {', '.join(r['citations'])}", ""]

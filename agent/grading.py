@@ -14,7 +14,8 @@ from agent.units import close, parse_quantity
 
 CONCEPT_GRADER = """You grade a student's short answer against a rubric. Return JSON only:
 {"correct": true|false, "feedback": "<one or two sentences>", "misconception": "<short phrase, or empty>"}
-Mark correct only if the answer covers the rubric points (wording may differ)."""
+Mark correct only if the answer covers the rubric points (wording may differ). Accept engineering
+shorthand and abbreviations when the meaning is clear (e.g. "equil" = equilibrium, "compat eqs" = compatibility equations)."""
 
 
 def reference(code: str, trace: list, agent: str, unit: str = "") -> object | None:
