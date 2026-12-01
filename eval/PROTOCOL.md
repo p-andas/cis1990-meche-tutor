@@ -17,7 +17,7 @@ by `python eval/validate_cases.py` without running the agent.
 Test answers never appear in prompts, retrieval data or code. They are read only by `eval/graders.py` after a run.
 
 ## Freeze
-- Design, prompts and grading rules frozen at commit **TO FILL**, tagged `eval-freeze` (`git tag eval-freeze`).
+- Design, prompts and grading rules frozen at commit `ca14c7179c67e18faf807b1426423b6be2e76144`, tagged `eval-freeze` (2026-11-30).
 - Test results inspected: **TO FILL** times (each `stats.py` run = one inspection).
 - Changes after first inspecting test results: **TO FILL** (none / list). Any case tuned on is relabelled dev
   and replaced with a fresh test case.
