@@ -52,7 +52,8 @@ def with_retry(fn, has_fallback: bool = False, stats: dict | None = None):
         except errors.APIError as e:                 # HTTP error returned by the API
             if e.code == 503 and has_fallback:
                 raise _Overloaded from e
-            retryable = e.code == 429 or (e.code or 0) >= 500
+            daily_quota = e.code == 429 and "per day" in str(e.message).lower()   # waiting can't fix this one
+            retryable = (e.code == 429 and not daily_quota) or (e.code or 0) >= 500
             reason, msg = str(e.code), f"Gemini API error {e.code}: {e.message}"
             err = e
         except Exception as e:                       # network failure (connection reset, timeout)

@@ -4,7 +4,7 @@ flowchart TB
     subgraph Agent["Multi-agent system (MAX_STEPS = 8)"]
         O["Orchestrator<br/>flash-lite, temp 0<br/>plan: concept, search query,<br/>prereqs, needs_external"]
         R["Researcher<br/>no LLM"]
-        E["Explainer<br/>gemini-3.5-flash, temp 0.3<br/>revision2.md format + footer"]
+        E["Explainer<br/>flash-lite, temp 0.3<br/>revision2.md format + footer"]
         C["Critic<br/>flash-lite, temp 0"]
         O --> R --> E --> C
         C -- "issues (≤ 2 revisions)" --> E

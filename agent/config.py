@@ -9,9 +9,9 @@ load_dotenv(ROOT / ".env")
 
 # --- LLM -------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash")            # writing quality matters (Explainer)
+GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash-lite")       # was 3.5-flash: free tier only 20 requests/day
 FAST_MODEL = os.getenv("FAST_MODEL", "gemini-3.5-flash-lite")      # short structured tasks, ~1 s
-FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", FAST_MODEL)           # used when a model returns 503 overloaded
+FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "gemini-3.1-flash-lite")  # used when a model returns 503 overloaded
 AGENT_MODEL = {"orchestrator": FAST_MODEL, "explainer": GEN_MODEL, "critic": FAST_MODEL,
                "single": GEN_MODEL}                                # single-agent comparison system (F3)
 THINKING_LEVEL = os.getenv("THINKING_LEVEL", "low")                # default thinking burned ~1000 tokens on trivial calls
