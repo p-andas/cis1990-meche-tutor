@@ -26,6 +26,7 @@ CHUNK_CHARS = 1200        # target chunk size in characters
 CHUNK_OVERLAP = 200       # characters shared between neighbouring chunks
 TOP_K = 5
 RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "embed")   # embed | bm25 | hybrid (see agent/kb.py)
+RETRIEVAL_ENABLED = True  # False only for the F1 "without retrieval" comparison (system agent_norag)
 
 # --- Wikipedia (second data source) ----------------------------------------
 WIKI_THRESHOLD = 0.72     # call Wikipedia if the best course-notes similarity is below this

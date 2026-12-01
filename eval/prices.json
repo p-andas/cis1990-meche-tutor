@@ -1,0 +1,14 @@
+{
+  "currency": "USD per 1M tokens, Gemini Developer API, paid Standard tier",
+  "checked": "2026-11-30",
+  "source": "https://ai.google.dev/gemini-api/docs/pricing (redirects to https://aistudio.google.com/docs/pricing)",
+  "models": {
+    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50,
+                              "note": "read verbatim from the pricing page; output price includes thinking tokens"},
+    "gemini-3.5-flash": {"input": 1.50, "output": 9.00,
+                         "note": "NOT listed on the pricing page on 2026-11-30 (page now shows 3.6/3.8 Flash); figure from a Google release note + developer-forum post — treat as an estimate"},
+    "gemini-embedding-2": {"input": 0.20,
+                           "note": "text input; from the pricing page (not confirmed verbatim). Embedding token counts are not returned by the API, so embeddings are excluded from cost per task"}
+  },
+  "free_tier": "All runs used the free tier (actual spend $0). Costs below are what the same tokens would cost at list prices."
+}

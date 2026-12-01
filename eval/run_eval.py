@@ -32,7 +32,17 @@ from agent import config, faults, llm            # noqa: E402
 from agent.agents import baseline, orchestrator, single   # noqa: E402
 from graders import grade                        # noqa: E402
 
-SYSTEMS = {"agent": orchestrator.run, "baseline": baseline.run, "single": single.run}
+def agent_without_retrieval(request: str):
+    """F1 ablation: the full agent with the Researcher switched off (no course notes, no Wikipedia)."""
+    config.RETRIEVAL_ENABLED = False
+    try:
+        return orchestrator.run(request)
+    finally:
+        config.RETRIEVAL_ENABLED = True
+
+
+SYSTEMS = {"agent": orchestrator.run, "baseline": baseline.run, "single": single.run,
+           "agent_norag": agent_without_retrieval}
 SNAPSHOT = ROOT / "eval" / "memory_snapshot.json"
 MEMORY_TMP = ROOT / "eval" / ".memory_tmp.json"
 CALL_FIELDS = ("agent", "model", "temperature", "thinking_level", "tokens_in", "tokens_out", "tokens_thinking",
@@ -55,6 +65,7 @@ def settings() -> dict:
 def load_cases(split: str, only: list[str] | None) -> list[dict]:
     paths = sorted((ROOT / "eval" / "cases" / split).glob("*.json"))
     cases = [json.loads(p.read_text(encoding="utf-8")) for p in paths if not p.name.startswith("_")]
+    cases = [c for c in cases if c.get("grader")]          # retrieval questions without a grader are hit@5-only
     return [c for c in cases if not only or c["id"] in only]
 
 
@@ -106,7 +117,7 @@ def run_case(case: dict, system: str, rep: int, trace_path: Path, git: dict) -> 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--split", default="dev", choices=["dev", "test"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "retrieval"])
     ap.add_argument("--system", default="agent", choices=sorted(SYSTEMS))
     ap.add_argument("--cases", nargs="*", help="only these case ids")
     ap.add_argument("--repeat", type=int, default=0, help="N extra runs per case → repeats.jsonl")

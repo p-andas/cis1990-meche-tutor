@@ -26,6 +26,10 @@ def _tool(state: RunState, name: str, fn, query: str, **why) -> dict:
 
 
 def run(state: RunState) -> None:
+    if not config.RETRIEVAL_ENABLED:                 # F1 ablation: answer from the model's own knowledge
+        state.log("tool", agent="researcher", tool="none", ok=True, reason="retrieval disabled")
+        state.sources = []
+        return
     query = state.plan.get("search_query") or state.request
     kb_result = _tool(state, "kb_search", kb_search, query)
     sources = kb_result.get("results", [])

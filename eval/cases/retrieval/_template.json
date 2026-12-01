@@ -1,0 +1,9 @@
+{
+  "id": "ret_001",
+  "request": "Water flows through a horizontal pipe that narrows from 0.10 m to 0.05 m diameter; inlet speed 2.0 m/s. What is the outlet speed?",
+  "gold": {"source": "meam2020_L09_bernoulli_and_energy_equations.pdf", "pages": [1]},
+  "grader": "numeric_tolerance",
+  "expected": {"value": 8.0, "unit": "m/s", "tol": 0.02},
+  "author": "your name",
+  "notes": "gold = where the answer really is in the PDFs (pages optional) — used by retrieval_compare.py (hit@5). grader/expected are optional: include them to also measure answer correctness with vs without retrieval (run_eval.py --split retrieval --system agent / agent_norag). Use numeric or needs_info graders for that; citation graders are unfair to the no-retrieval run."
+}
