@@ -46,8 +46,10 @@ One line each: decision — reason. Newest at the bottom.
 - One LLM call writes all problems/questions (with pint code) — keeps calls low on the free tier; references always from python_exec.
 - Generated reference code: lines redefining `Q_`/`ureg`/importing pint are stripped (seen in dev: `Q_ = pint.UnitRegistry()` broke the sandbox's registry); a unitless RESULT gets the problem's declared unit — otherwise the unit check is meaningless.
 - Fermi grading: within a factor of 10 of the reference estimate (order-of-magnitude band).
-- Diagrams: Wikimedia Commons (free, licensed, attributable); vision score = count of 3 yes/no checks (deterministic from the JSON); keep ≤ 2 with score ≥ 2; no matplotlib fallback (no extra dependency).
+- Diagrams: Wikimedia Commons (free, licensed, attributable); vision score = count of 3 yes/no checks (deterministic from the JSON); keep ≤ 2 with score ≥ 2.
+- Plot fallback (added on request): if no image qualifies (or Commons is down) and the LLM says the concept is a numeric relation, it writes numpy code that only prints xs/ys; python_exec runs it; matplotlib (pinned) draws locally — model code never touches files.
 - PDF: markdown → HTML → PDF with Playwright driving the Edge browser that ships with Windows (no browser download, no GTK/LaTeX); KaTeX from jsDelivr for equations; HTML kept if rendering fails.
 - `output/` gitignored — generated PDFs, debriefs and cached images are user output, not source.
 - Dev-check "wrong" answers use 100× the reference — 3× was still inside the ×10 Fermi band (a check-script bug found in the first run).
-- **Not merged to master**: the free-tier embedding quota (1,000 requests/day for gemini-embedding-2) ran out at ~12:14 ET (reset ~03:00 ET Dec 2). Protection check 2 (agent on the 4 dev cases) needs embeddings for kb_search, so it cannot be run honestly today; the merge rule requires it, so master stays at the evaluated state.
+- Embedding quota (gemini-embedding-2, free tier 1,000 requests/day) exhausted ~12:14 ET; a probe at 12:30 succeeded but the regression run hit 429 again on dev_004; Wikimedia also returned HTTP 429. Not bypassed (extra projects/keys or rotating requests would break the providers' terms).
+- Merged to master with a logged waiver (author's choice): check 1 PASS (additive diff), check 2 = 3/4 with dev_004 failing on the quota 429 only. To be rerun after the reset; revert the merge if not 4/4.

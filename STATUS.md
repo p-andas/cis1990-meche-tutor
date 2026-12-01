@@ -1,4 +1,4 @@
-# Status — 2026-12-01 (12:30 ET)
+# Status — 2026-12-01 (12:40 ET)
 
 ## Done
 - Agent: Orchestrator → Researcher (course index + Wikipedia) → Explainer ⇄ Critic (pint recompute in python_exec), MAX_STEPS 8, ≤ 2 revisions, retries/fallback, traces.
@@ -26,32 +26,23 @@
 - `gemini-3.5-flash` — free tier 20 requests/day; everything runs on `gemini-3.5-flash-lite`.
 - No fixes after the freeze for the bugs the evaluation found (summariser network error, Wikipedia total deadline, constants rule) — documented as failures instead of changing frozen code.
 
-## Extensions (built after the freeze — on branch `extensions`, NOT yet on master)
-Practice mode (Examiner), mock interview, Diagram agent and PDF export are built, opt-in, documented (README
-"Extensions after the evaluation freeze") and pushed on `extensions`. Dev checks (`eval/results/dev/extensions/checks.jsonl`):
+## Extensions (built after the freeze — merged to master, opt-in)
+Practice mode (Examiner), mock interview, Diagram agent (+ matplotlib plot fallback) and PDF export. Usage: README
+"Extensions after the evaluation freeze". Not part of the reported test results.
 
 | Check | Result |
 |---|---|
-| practice correct / wrong | PASS — mastery 2 → 5 / 3 → 0; numbers graded in code, concepts by rubric |
+| practice correct / wrong | PASS — mastery 2 → 5 / 3 → 0 |
 | interview (no company) | PASS — concept, hand calc, Fermi all 2/2; debrief written |
-| interview (Boston Dynamics, wrong answers) | BLOCKED — needs Wikipedia ranking embeddings (quota); an earlier run fetched 3 excerpts and asked every follow-up |
-| diagrams truss / Venturi | PASS — best score 3/3 ("Truss … Method of Joints") / 2/3 |
-| PDF ×2 | PASS — ~190 KB PDFs with rendered equations and tables |
-| faults commons_down / vision_fail / pdf_missing | PASS — complete with a clear message |
+| interview (Boston Dynamics) | BLOCKED — embedding quota + Wikimedia 429 |
+| diagrams truss / Venturi | PASS — best 3/3 / 2/3 |
+| plot fallback drag-vs-speed / procedure | PASS — plot drawn / correctly not plotted |
+| PDF ×2 | PASS — ~190 KB with rendered equations and tables |
+| faults commons_down / vision_fail / pdf_missing | PASS |
 
-**Why not merged:** the free-tier **embedding** quota (1,000 requests/day) ran out at ~12:14 ET. Your merge rule needs
-protection check 2 (agent on the 4 dev cases = 4/4), which needs embeddings. Check 1 (diff vs `eval-freeze`) PASSES —
-see `eval/PROTOCOL.md` "Post-freeze extensions". Master is unchanged and is what you submit today.
-
-**To merge after the quota resets (~03:00 ET Dec 2, before the demo):**
-```bash
-git checkout extensions
-uv run python eval/ext_checks.py --regression                  # must print "agent on dev: 4/4"
-uv run python eval/ext_checks.py --only ext_interview_2         # the blocked check
-git add eval/results/dev/extensions && git commit -m "Extensions: regression 4/4" && git push
-git checkout master && git merge --no-ff extensions && git push
-```
-(Then add the regression result and commit hash to PROTOCOL "Post-freeze extensions".)
+Protection: diff vs `eval-freeze` additive-only (PASS); agent dev regression 3/4 — dev_004 failed on the Gemini
+embedding quota 429 only. **Merged with a logged waiver** (your choice). After the quota resets (~03:00 ET):
+`uv run python eval/ext_checks.py --regression` → expect 4/4; if not, `git revert -m 1 <merge commit>`.
 
 ## Your checklist
 1. **Verify the cases**: skim `eval/cases/test/*.json`, `retrieval/`, `memory/` and the answers in `eval/answer_scripts/make_cases.py`.

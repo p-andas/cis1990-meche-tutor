@@ -70,7 +70,8 @@ uv run python eval/ext_checks.py                                     # scripted 
 - **Mastery**: `store.record_result` — correct +1, wrong −1, clamped 0–5; the score sets the mastery level the
   Explainer already reads, so weak concepts reappear in PREREQ_GAPS. Misconceptions (latest 5) are stored.
 - **Diagrams**: 3 Commons query variants → ≤ 6 candidates → Gemini vision JSON (shows concept / labels readable /
-  notation consistent; score = number of yes). Cached in `output/cache/diagrams/` (gitignored). Failures → no diagram, run continues.
+  notation consistent; score = number of yes). Cached in `output/cache/diagrams/` (gitignored). If nothing qualifies and
+  the concept is a numeric relation, a matplotlib plot is drawn (numbers computed in python_exec). Failures never stop the run.
 - **PDF**: markdown → HTML (KaTeX for equations) → PDF with Playwright using the Edge browser already on Windows
   (`playwright`, `markdown` pinned). If rendering fails the HTML is kept. `output/` is gitignored.
 - Faults for these: `--fault commons_down | vision_fail | pdf_missing`.
