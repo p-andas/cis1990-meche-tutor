@@ -35,6 +35,9 @@ def run(state: RunState) -> None:
     sources = kb_result.get("results", [])
 
     top = kb_result.get("top_similarity") or 0.0
+    if "backup" in kb_result:                        # BM25 backup has no similarity → rely on the plan only
+        state.errors.append(f"course search: {kb_result['backup']}")
+        top = config.WIKI_THRESHOLD
     if top < config.WIKI_THRESHOLD or state.plan.get("needs_external"):
         why = {"reason": f"kb top similarity {top:.3f} < {config.WIKI_THRESHOLD}"
                if top < config.WIKI_THRESHOLD else "plan.needs_external"}

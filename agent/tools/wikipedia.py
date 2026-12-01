@@ -57,9 +57,14 @@ def wikipedia(query: str, k: int = config.WIKI_TOP_K) -> dict:
                                "url": "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")})
         if not chunks:
             return {"error": f"Wikipedia pages for {query!r} had no text"}
-        qvec = llm.embed([query], task_type="RETRIEVAL_QUERY")[0]
-        dvecs = llm.embed([c["text"] for c in chunks])
-        ranked = kb.cosine_rank(qvec, dvecs, k)
+        try:
+            qvec = llm.embed([query], task_type="RETRIEVAL_QUERY")[0]
+            ranked = kb.cosine_rank(qvec, llm.embed([c["text"] for c in chunks]), k)
+        except llm.LLMError as e:                      # embedding quota used up → rank by BM25 word match
+            if "per day" not in str(e).lower():
+                raise
+            scores = kb.bm25_scores(query, [c["text"] for c in chunks])
+            ranked = [(int(i), float(scores[i])) for i in scores.argsort()[::-1][:k]]
         return {"results": [{**chunks[i], "score": round(s, 3), "similarity": round(s, 3)} for i, s in ranked],
                 "accessed": datetime.date.today().isoformat()}
     except Exception as e:

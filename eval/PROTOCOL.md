@@ -109,3 +109,6 @@ Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent
   in run_eval. The only modified lines are two import lines that also import teach_check; default behaviour
   unchanged. Dev-only comparison:
   `eval/results/dev/extensions/teach_compare.jsonl`.
+- Automatic backups (failure path only): `llm.call` backup chain on daily-quota 429 / 404 / 503, BM25 backup in
+  `kb_search` and Wikipedia ranking when the embedding quota is used up. None of the 254 evaluated rows hit a
+  daily-quota or 404 error (checked), so reported results are unaffected; under normal conditions behaviour is identical.

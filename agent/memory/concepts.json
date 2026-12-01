@@ -103,6 +103,7 @@
     "last_seen": "2026-12-01",
     "mastery": "seen",
     "prereqs": [
+      "entropy",
       "first law of thermodynamics",
       "property tables",
       "second law of thermodynamics",

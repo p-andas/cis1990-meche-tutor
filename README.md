@@ -115,7 +115,7 @@ uv run python eval/retrieval_compare.py       # → eval/retrieval_report.md  (T
 | Role | Default | Why |
 |---|---|---|
 | All generation (Orchestrator, Explainer, Critic, baseline, single) | `gemini-3.5-flash-lite` | `gemini-3.5-flash` writes slightly better but its free tier is only 20 requests/day |
-| 503 fallback | `gemini-3.1-flash-lite` | used only when the main model is overloaded (logged per call) |
+| Backups | `gemini-3.1-flash-lite` → `gemini-3.8-flash` → `gemini-3.5-flash` | used automatically when a model is overloaded (503), out of daily quota (429) or missing (404); logged per call. If the embedding quota runs out, course search switches to BM25. |
 | Embeddings | `gemini-embedding-2` | 3072-dim |
 
 All set in `agent/config.py`, overridable in `.env`.
