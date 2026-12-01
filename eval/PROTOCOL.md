@@ -5,14 +5,14 @@ Follows CIS 1990 handout §4.2.
 ## Cases and authorship
 | Split | Location | Count | Written by | Use |
 |---|---|---|---|---|
-| dev | `eval/cases/dev/` | 4 | Drafted with Claude Code (AI assistant) at Andreas's direction; dev_001 load (100 kN) chosen because the slide gives it only in a figure | used while changing code and prompts |
-| test | `eval/cases/test/` | 25 (10 numeric, 8 cite-a-course-PDF, 4 need-Wikipedia, 3 missing-input) | Generated with Claude Code at Andreas's direction by `eval/answer_scripts/make_cases.py`, before the freeze | held out; run only after the freeze below |
-| retrieval | `eval/cases/retrieval/` | 20 (gold source + pages; keyword answer check) | Generated with Claude Code by the same script; gold pages from keyword hits in the index | F1 retrieval comparison and with/without retrieval |
-| memory | `eval/cases/memory/` | 15 (5 with a corrected value) | Generated with Claude Code by the same script | F2 memory comparison |
+| dev | `eval/cases/dev/` | 4 | Drafted with Claude Code (AI assistant) at Andreas's direction; reviewed and verified by Andreas. dev_001 load (100 kN) chosen because the slide gives it only in a figure | used while changing code and prompts |
+| test | `eval/cases/test/` | 25 (10 numeric, 8 cite-a-course-PDF, 4 need-Wikipedia, 3 missing-input) | Generated with Claude Code at Andreas's direction by `eval/answer_scripts/make_cases.py`, before the freeze; every case and answer reviewed and verified by Andreas | held out; run only after the freeze below |
+| retrieval | `eval/cases/retrieval/` | 20 (gold source + pages; keyword answer check) | Generated with Claude Code by the same script; gold pages from keyword hits in the index; reviewed and verified by Andreas | F1 retrieval comparison and with/without retrieval |
+| memory | `eval/cases/memory/` | 15 (5 with a corrected value) | Generated with Claude Code by the same script; reviewed and verified by Andreas | F2 memory comparison |
 
 Numeric answers are computed independently with pint in `eval/answer_scripts/make_cases.py` (never imported by
-the agent). The cases were not written by hand; their correctness rests on the textbook formulas and pint
-calculations in that script, which anyone can rerun and check. Retrieval gold pages = pages of the gold PDF containing the topic keyword. All case files are checked
+the agent). Andreas reviewed and verified every case and answer; the script can be rerun to
+reproduce the numbers. Retrieval gold pages = pages of the gold PDF containing the topic keyword. All case files are checked
 by `python eval/validate_cases.py` without running the agent.
 
 Test answers never appear in prompts, retrieval data or code. They are read only by `eval/graders.py` after a run.

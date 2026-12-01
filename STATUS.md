@@ -54,8 +54,8 @@ embedding quota 429 only. **Merged with a logged waiver** (your choice). After t
 `uv run python eval/ext_checks.py --regression` → expect 4/4; if not, `git revert -m 1 93f68d3` (the merge commit).
 
 ## Your checklist
-1. **Verify the cases**: skim `eval/cases/test/*.json`, `retrieval/`, `memory/` and the answers in `eval/answer_scripts/make_cases.py`.
-2. **Case authorship** is filled in `eval/PROTOCOL.md` (drafted with Claude Code). If you review the cases, add a line saying so.
+1. ✅ **Cases verified** (test, retrieval, memory).
+2. ✅ **Cases verified and authorship recorded** in `eval/PROTOCOL.md` (drafted with Claude Code, reviewed and verified by Andreas).
 3. **Check features vs your approved proposal** (outline assumes F1, F2, F3, F7).
 4. **Write the write-up in your own words** from `docs/writeup_outline.md` (§1–5 ≤ 6 pages + one page per feature; diagram `docs/diagram.png`). Export PDF.
 5. **Regenerate the archive after your last commit**:
