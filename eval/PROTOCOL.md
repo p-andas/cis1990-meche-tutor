@@ -31,12 +31,13 @@ index, Wikipedia rule and output format; it removes only planning and verificati
 ## Model and run settings
 | Setting | Value |
 |---|---|
-| Explainer / baseline / single model | `gemini-3.5-flash` (provider alias; no fixed version exposed) |
-| Orchestrator, Critic, 503 fallback | `gemini-3.5-flash-lite` |
+| All generation (Orchestrator, Explainer, Critic, baseline, single) | `gemini-3.5-flash-lite` (provider alias; no fixed version exposed) |
+| 503 fallback | `gemini-3.1-flash-lite` (each call logs which model actually answered) |
+| Why not `gemini-3.5-flash` | free tier = 20 requests/day (error message 2026-11-30 also showed the alias is served as `gemini-3.6-flash`); the first dev runs used it and are archived in `eval/results/legacy/dev_gemini-3.5-flash/` |
 | Embeddings | `gemini-embedding-2` |
 | Temperature | Orchestrator 0.0, Critic 0.0, Explainer 0.3, baseline 0.3, single 0.3 |
 | Thinking | `thinking_level = low` for all calls |
-| Retry policy | up to 6 retries on 429 / 5xx / network errors, waits 2, 4, 8, 16, 32, 64 s; on 503 switch to flash-lite; 60 s timeout per request; SDK retries off. Wikipedia: 2 retries (1 s, 2 s), 10 s timeout |
+| Retry policy | up to 6 retries on 429 / 5xx / network errors, waits 2, 4, 8, 16, 32, 64 s; a per-day quota 429 is not retried; on 503 switch to the fallback model; 60 s timeout per request; SDK retries off. Wikipedia: 2 retries (1 s, 2 s), 10 s timeout |
 | Wikipedia data version | live MediaWiki API (en.wikipedia.org), accessed on the run dates below |
 | Course index | 18 PDFs → 341 chunks (`ingest.py`, 1200-char chunks, 200 overlap, page-bounded) |
 | Run dates | **TO FILL** (also stored per row as `run_date`) |

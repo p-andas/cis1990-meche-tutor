@@ -59,8 +59,8 @@ uv run python eval/retrieval_compare.py       # → eval/retrieval_report.md  (T
 
 | Role | Default | Why |
 |---|---|---|
-| Explainer, baseline, single agent | `gemini-3.5-flash` | writing quality |
-| Orchestrator, Critic, 503 fallback | `gemini-3.5-flash-lite` | short structured tasks, ~1–2 s |
+| All generation (Orchestrator, Explainer, Critic, baseline, single) | `gemini-3.5-flash-lite` | `gemini-3.5-flash` writes slightly better but its free tier is only 20 requests/day |
+| 503 fallback | `gemini-3.1-flash-lite` | used only when the main model is overloaded (logged per call) |
 | Embeddings | `gemini-embedding-2` | 3072-dim |
 
 All set in `agent/config.py`, overridable in `.env`.
