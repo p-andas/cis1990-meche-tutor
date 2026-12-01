@@ -61,12 +61,12 @@ uv run python run.py --mode practice "bending stress" --n 3        # Examiner: g
 uv run python run.py --mode interview --topic "heat transfer"       # mock interview (concept, hand calc, Fermi) + debrief
 uv run python run.py --mode interview --company "Boston Dynamics"   # questions tailored via Wikipedia (cited)
 uv run python run.py "teach me the Venturi effect" --diagrams       # Wikimedia Commons diagrams, vision-checked (score ≥ 2/3)
-uv run python run.py "teach me torsion" --pdf                       # also save output/<time>_learn_<slug>.pdf
+uv run python run.py "teach me torsion" --pdf                       # also save output/learn/<Topic>/<Topic> (date).pdf
 uv run python eval/ext_checks.py                                     # scripted dev checks → eval/results/dev/extensions/
 ```
 - **Practice / interview grading**: numeric references come from pint code run in `python_exec` (never the LLM's
   number); hand calcs ±2 % + units, Fermi estimates within ×10, concept answers by LLM with a rubric (labelled).
-  Interview: one follow-up probe after a weak answer; score 2 / 1 / 0; debrief in `output/interviews/`.
+  Interview: one follow-up probe after a weak answer; score 2 / 1 / 0; debrief in `output/interviews/<Company or topic>/`.
 - **Mastery**: `store.record_result` — correct +1, wrong −1, clamped 0–5; the score sets the mastery level the
   Explainer already reads, so weak concepts reappear in PREREQ_GAPS. Misconceptions (latest 5) are stored.
 - **Diagrams**: 3 Commons query variants → ≤ 6 candidates → Gemini vision JSON (shows concept / labels readable /
