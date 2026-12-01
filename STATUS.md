@@ -55,7 +55,7 @@ embedding quota 429 only. **Merged with a logged waiver** (your choice). After t
 
 ## Your checklist
 1. **Verify the cases**: skim `eval/cases/test/*.json`, `retrieval/`, `memory/` and the answers in `eval/answer_scripts/make_cases.py`.
-2. **Write the case-authorship lines** in `eval/PROTOCOL.md` (4 × "TODO (Andreas)"; say they were drafted with Claude Code and checked by you, if that is what happened). Commit + push.
+2. **Case authorship** is filled in `eval/PROTOCOL.md` (drafted with Claude Code). If you review the cases, add a line saying so.
 3. **Check features vs your approved proposal** (outline assumes F1, F2, F3, F7).
 4. **Write the write-up in your own words** from `docs/writeup_outline.md` (§1–5 ≤ 6 pages + one page per feature; diagram `docs/diagram.png`). Export PDF.
 5. **Regenerate the archive after your last commit**:
