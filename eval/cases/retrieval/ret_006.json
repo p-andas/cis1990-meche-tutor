@@ -1,0 +1,20 @@
+{
+ "id": "ret_006",
+ "request": "How is the factor of safety defined?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   152,
+   154
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "failure|ultimate|yield",
+   "allowable"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'factor of safety'"
+}

@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me torsion of circular shafts and the shear stress it causes",
+ "expected": {
+  "source": "meam2100_slides_2026-11-03.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_017",
+ "author": "Claude Code (drafted) — verify"
+}

@@ -1,0 +1,20 @@
+{
+ "id": "ret_001",
+ "request": "How does the method of sections find the force in a truss member?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   103
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "section|cut",
+   "equilibrium",
+   "moment"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'method of sections'"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "ret_018",
+ "request": "How is boundary work calculated for a piston-cylinder device?",
+ "gold": {
+  "source": "meam2020_L05_boundary_work_and_closed_system_energy_b.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "volume",
+   "pressure"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L05_boundary_work_and_closed_system_energy_b.pdf containing 'boundary work'"
+}

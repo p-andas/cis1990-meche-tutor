@@ -1,0 +1,28 @@
+{
+ "id": "ret_007",
+ "request": "How do you find the centroid of a composite area?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   130,
+   232,
+   234,
+   235,
+   236,
+   237,
+   239,
+   241,
+   250,
+   253
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "area",
+   "sum|Σ|\\sum|weighted"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'centroid'"
+}

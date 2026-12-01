@@ -10,6 +10,7 @@ import sys
 from agent import faults
 from agent.agents import orchestrator
 from agent.fields import strip_footer
+from agent.memory import session
 
 
 def main() -> int:
@@ -20,12 +21,24 @@ def main() -> int:
                     help="format spec in prompts/ (default revision2)")
     ap.add_argument("--fault", action="append", default=[], choices=sorted(faults.NAMES),
                     help="inject a failure to test recovery (repeatable)")
+    ap.add_argument("--session", help="continue a multi-turn session (saved in agent/memory/sessions/<id>.json)")
+    ap.add_argument("--memory", choices=["summary", "full", "none"], default="summary",
+                    help="how earlier turns are passed in a session (default summary)")
     args = ap.parse_args()
     faults.ACTIVE.update(args.fault)
 
-    print(f"… working (style={args.style})\n")
-    state = orchestrator.run(args.request, style=args.style)
+    print(f"… working (style={args.style}{f', session={args.session}' if args.session else ''})\n")
+    request, sess = args.request, None
+    if args.session:
+        sess = session.load(args.session)                       # survives restarts
+        request = session.with_context(session.context(sess, args.memory), args.request)
+    state = orchestrator.run(request, style=args.style)
     trace_path = orchestrator.save_trace(state)
+    if sess is not None:
+        session.add_turn(sess, "user", args.request)
+        answer = (state.fields or {}).get("answer") or "no single numeric answer"
+        session.add_turn(sess, "assistant", f"(explained; ANSWER: {answer}) {strip_footer(state.draft)[:300]}")
+        print(f"SESSION: saved → {session.save(sess)}")
 
     if state.draft:
         print(strip_footer(state.draft))

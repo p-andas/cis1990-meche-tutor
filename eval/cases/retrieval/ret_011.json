@@ -1,0 +1,21 @@
+{
+ "id": "ret_011",
+ "request": "How do I find the friction factor for turbulent pipe flow?",
+ "gold": {
+  "source": "meam2020_L13_internal_flow.pdf",
+  "pages": [
+   2,
+   3
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "moody|colebrook",
+   "roughness",
+   "reynolds"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L13_internal_flow.pdf containing 'friction factor'"
+}

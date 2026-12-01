@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me thermal radiation, blackbodies and emissivity",
+ "expected": {
+  "source": "meam2020_L20_thermal_radiation_and_the_greenhouse_eff.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_016",
+ "author": "Claude Code (drafted) — verify"
+}

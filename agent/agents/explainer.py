@@ -33,7 +33,10 @@ NEEDS_INFO: <true|false>
 
 def load_spec(style: str) -> str:
     text = (config.PROMPTS_DIR / f"{style}.md").read_text(encoding="utf-8")
-    return re.sub(r"\A---.*?---\s*", "", text, flags=re.DOTALL)   # drop YAML frontmatter
+    text = re.sub(r"\A---.*?---\s*", "", text, flags=re.DOTALL)   # drop YAML frontmatter
+    if config.COMPACT_SPEC:                                          # F7: §11 examples are ~half the tokens
+        text = text.split("## 11. Examples")[0]
+    return text
 
 
 def _excerpt(s: dict) -> str:

@@ -1,0 +1,8 @@
+{
+ "grader": "needs_info",
+ "request": "A plane wall of area 2 m^2 and thermal conductivity 0.8 W/(m·K) has a 20 K temperature difference across it. Find the steady conduction heat rate.",
+ "expected": {},
+ "notes": "missing input: wall thickness",
+ "id": "test_023",
+ "author": "Claude Code (drafted) — verify"
+}

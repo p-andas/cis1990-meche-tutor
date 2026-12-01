@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval" / "results"
 PRICES = json.loads((ROOT / "eval" / "prices.json").read_text(encoding="utf-8"))
-SYSTEMS = ["agent", "baseline", "single"]
+SYSTEMS = ["agent", "baseline", "single", "agent_opt"]
 
 
 def load(split: str, system: str, kind: str) -> list[dict]:
@@ -71,8 +71,8 @@ def pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
 
-def section_pass_rates(split: str, primary: dict) -> list[str]:
-    out = ["## Primary pass rates", "",
+def section_pass_rates(split: str, primary: dict, title: str = "Primary pass rates") -> list[str]:
+    out = [f"## {title}", "",
            "One primary run per case per system. 95% CI = Wilson score interval.", "",
            "| System | Passed | n | Pass rate | 95% CI |", "|---|---|---|---|---|"]
     for s, rows in primary.items():
@@ -82,15 +82,16 @@ def section_pass_rates(split: str, primary: dict) -> list[str]:
     return out + [""]
 
 
-def section_paired(primary: dict) -> list[str]:
-    out = ["## Paired comparisons with the agent", "",
-           "Same cases for both systems. Difference = agent pass rate − other pass rate; "
+def section_paired(primary: dict, base: str = "agent", others=("baseline", "single", "agent_opt"),
+                   title: str = "Paired comparisons with the agent") -> list[str]:
+    out = [f"## {title}", "",
+           f"Same cases for both systems. Difference = {base} pass rate − other pass rate; "
            "95% CI from a paired bootstrap (10,000 resamples of whole cases, seed 0). "
            "If the CI includes 0 the comparison is **inconclusive**.", "",
            "| Comparison | Both pass | Agent only | Other only | Both fail | Diff | 95% CI | Verdict |",
            "|---|---|---|---|---|---|---|---|"]
-    agent = {r["id"]: r["passed"] for r in primary.get("agent", [])}
-    for other in ("baseline", "single"):
+    agent = {r["id"]: r["passed"] for r in primary.get(base, [])}
+    for other in others:
         oth = {r["id"]: r["passed"] for r in primary.get(other, [])}
         ids = sorted(set(agent) & set(oth))
         if not ids:
@@ -100,8 +101,8 @@ def section_paired(primary: dict) -> list[str]:
         both, a_only = int(((a == 1) & (b == 1)).sum()), int(((a == 1) & (b == 0)).sum())
         b_only, neither = int(((a == 0) & (b == 1)).sum()), int(((a == 0) & (b == 0)).sum())
         lo, hi = paired_bootstrap(a, b)
-        verdict = "inconclusive" if lo <= 0 <= hi else ("agent better" if lo > 0 else f"{other} better")
-        out.append(f"| agent vs {other} (n={len(ids)}) | {both} | {a_only} | {b_only} | {neither} | "
+        verdict = "inconclusive" if lo <= 0 <= hi else (f"{base} better" if lo > 0 else f"{other} better")
+        out.append(f"| {base} vs {other} (n={len(ids)}) | {both} | {a_only} | {b_only} | {neither} | "
                    f"{pct(a.mean() - b.mean())} | {pct(lo)} – {pct(hi)} | {verdict} |")
     return out + [""]
 
@@ -198,6 +199,48 @@ def section_faults(split: str) -> list[str]:
     return out + ([""] if found else ["", "(no fault runs yet)", ""])
 
 
+def section_f1() -> list[str]:
+    rows = {s: load("retrieval", s, "primary") for s in ("agent", "agent_norag")}
+    rows = {s: r for s, r in rows.items() if r}
+    if not rows:
+        return ["## F1: answer correctness with vs without retrieval", "", "(not run)", ""]
+    out = section_pass_rates("retrieval", rows, "F1: answer correctness with vs without retrieval "
+                             "(20 retrieval questions, keywords grader)")
+    out += section_paired(rows, "agent", ("agent_norag",), "F1: paired, with retrieval vs without")
+    lat = ["| System | Mean latency (s) | Mean tokens in | Cost per task (USD) |", "|---|---|---|---|"]
+    for s_, r in rows.items():
+        lat.append(f"| {s_} | {np.mean([x['wall_s'] for x in r]):.1f} | {np.mean([x['tokens_in'] for x in r]):.0f} | "
+                   f"${np.mean([row_cost(x) for x in r]):.5f} |")
+    return out + lat + [""]
+
+
+def section_f2() -> list[str]:
+    configs = ("memory_none", "memory_full", "memory_summary")
+    rows = {s: load("memory", s, "primary") for s in configs}
+    rows = {s: r for s, r in rows.items() if r}
+    if not rows:
+        return ["## F2: memory configurations", "", "(not run)", ""]
+    out = section_pass_rates("memory", rows, "F2: memory configurations (15 multi-turn tasks)")
+    out += section_paired(rows, "memory_summary", ("memory_none", "memory_full"), "F2: paired, summary vs others")
+    out += ["| Config | Mean context tokens (est.) | Mean tokens in (all calls) | Corrections passed | Cost per task (USD) |",
+            "|---|---|---|---|---|"]
+    corrected = {p.stem for p in (ROOT / "eval" / "cases" / "memory").glob("mem_*.json")
+                 if json.loads(p.read_text(encoding="utf-8")).get("correction")}
+    for s_, r in rows.items():
+        ctx = [e.get("context_tokens", 0) for x in r for e in _trace_events(x, "memory_context")]
+        corr = [x for x in r if x["id"] in corrected]
+        out.append(f"| {s_} | {np.mean(ctx) if ctx else 0:.0f} | {np.mean([x['tokens_in'] for x in r]):.0f} | "
+                   f"{sum(x['passed'] for x in corr)}/{len(corr)} | ${np.mean([row_cost(x) for x in r]):.5f} |")
+    return out + [""]
+
+
+def _trace_events(row: dict, kind: str) -> list[dict]:
+    path = ROOT / row["trace"]
+    if not path.exists():
+        return []
+    return [e for e in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if e.get("type") == kind]
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
@@ -221,6 +264,9 @@ def main() -> int:
     lines += section_by_step(primary)
     lines += section_repeats(args.split)
     lines += section_faults(args.split)
+    if args.split == "test":
+        lines += section_f1()
+        lines += section_f2()
 
     out = ROOT / "eval" / ("report.md" if args.split == "test" else f"report_{args.split}.md")
     out.write_text("\n".join(lines), encoding="utf-8")

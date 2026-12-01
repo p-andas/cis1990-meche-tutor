@@ -5,9 +5,14 @@ Follows CIS 1990 handout §4.2. Fields marked **TO FILL** are completed when the
 ## Cases and authorship
 | Split | Location | Count | Written by | Use |
 |---|---|---|---|---|
-| dev | `eval/cases/dev/` | 4 | dev_001–003 drafted with Claude Code and checked by me; dev_004 (Wikipedia) drafted with Claude Code | used while changing code and prompts |
-| test | `eval/cases/test/` | **TO FILL** (≥25) | me | held out; run only after the freeze below |
-| retrieval | `eval/cases/retrieval/` | **TO FILL** (20) | me (gold source labels) | F1 retrieval comparison |
+| dev | `eval/cases/dev/` | 4 | TODO (Andreas) | used while changing code and prompts |
+| test | `eval/cases/test/` | 25 (10 numeric, 8 cite-a-course-PDF, 4 need-Wikipedia, 3 missing-input) | TODO (Andreas) | held out; run only after the freeze below |
+| retrieval | `eval/cases/retrieval/` | 20 (gold source + pages; keyword answer check) | TODO (Andreas) | F1 retrieval comparison and with/without retrieval |
+| memory | `eval/cases/memory/` | 15 (5 with a corrected value) | TODO (Andreas) | F2 memory comparison |
+
+Numeric answers are computed independently with pint in `eval/answer_scripts/make_cases.py` (never imported by
+the agent). Retrieval gold pages = pages of the gold PDF containing the topic keyword. All case files are checked
+by `python eval/validate_cases.py` without running the agent.
 
 Test answers never appear in prompts, retrieval data or code. They are read only by `eval/graders.py` after a run.
 
@@ -48,7 +53,8 @@ per-call model / temperature / tokens / retries, and a trace path.
 ## Runs
 - **Primary**: one run per case per system → `primary.jsonl` (the pass-rate denominator).
 - **Repeats**: 5 representative cases × 3 extra runs per system → `repeats.jsonl`, reported separately.
-  Cases chosen: **TO FILL** (reason: one per grader type + one Wikipedia + one long numeric).
+  Cases chosen before any test run: test_001 (thermal numeric), test_004 (statics numeric), test_011 (cite L06),
+  test_019 (needs Wikipedia), test_023 (missing input) — one per grader type plus both courses.
 - **Injected faults** (agent): `wiki_down`, `kb_raise`, `critic_llm_fail`, `bad_footer` → `fault_<name>.jsonl`.
 - Interrupted runs resume from the last saved row. A case that ended in an API error stays in the results
   as a failure (it is not silently re-run).

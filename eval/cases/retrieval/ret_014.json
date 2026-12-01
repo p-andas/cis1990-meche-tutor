@@ -1,0 +1,19 @@
+{
+ "id": "ret_014",
+ "request": "What physical effect does the Grashof number compare?",
+ "gold": {
+  "source": "meam2020_L19_natural_convection_buoyancy_grashof_and_.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "buoyan",
+   "viscous"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L19_natural_convection_buoyancy_grashof_and_.pdf containing 'grashof'"
+}

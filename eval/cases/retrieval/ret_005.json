@@ -1,0 +1,24 @@
+{
+ "id": "ret_005",
+ "request": "What is a stress concentration factor?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   141,
+   190,
+   201,
+   203,
+   225,
+   231
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "maximum",
+   "hole|notch|fillet|geometr|discontinu"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'stress concentration'"
+}

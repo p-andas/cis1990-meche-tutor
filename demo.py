@@ -37,9 +37,9 @@ def main() -> int:
 
     case = find_case(args.case_id)
     print(f"{case['id']} ({case['grader']}) on {args.system}: {case['request']}\n")
-    state = SYSTEMS[args.system](case["request"])
+    state = SYSTEMS[args.system](case)
     trace = orchestrator.save_trace(state)
-    passed, detail = grade(case, state.fields)
+    passed, detail = grade(case, state.fields, state.draft)
 
     print(strip_footer(state.draft) if state.draft else "(no answer)")
     print("\n" + "=" * 70)

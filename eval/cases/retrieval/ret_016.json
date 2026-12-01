@@ -1,0 +1,19 @@
+{
+ "id": "ret_016",
+ "request": "When can the lumped capacitance method be used for transient conduction?",
+ "gold": {
+  "source": "meam2020_L17_conduction_in_cylinders_and_spheres_lump.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "biot",
+   "0.1"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L17_conduction_in_cylinders_and_spheres_lump.pdf containing 'biot'"
+}

@@ -30,19 +30,53 @@ sys.path.insert(0, str(ROOT))                    # so `agent` imports when run a
 
 from agent import config, faults, llm            # noqa: E402
 from agent.agents import baseline, orchestrator, single   # noqa: E402
+from agent.memory import session   # noqa: E402
 from graders import grade                        # noqa: E402
 
-def agent_without_retrieval(request: str):
-    """F1 ablation: the full agent with the Researcher switched off (no course notes, no Wikipedia)."""
-    config.RETRIEVAL_ENABLED = False
-    try:
-        return orchestrator.run(request)
-    finally:
-        config.RETRIEVAL_ENABLED = True
+def with_settings(run, **overrides):
+    """Wrap a system so it runs with some config values changed (restored afterwards)."""
+    def wrapped(case):
+        saved = {k: getattr(config, k) for k in overrides}
+        for k, v in overrides.items():
+            setattr(config, k, v)
+        try:
+            state = run(case)
+            state.log("settings_override", **overrides)   # so the saved row shows the real settings
+            return state
+        finally:
+            for k, v in saved.items():
+                setattr(config, k, v)
+    return wrapped
 
 
-SYSTEMS = {"agent": orchestrator.run, "baseline": baseline.run, "single": single.run,
-           "agent_norag": agent_without_retrieval}
+def with_memory(mode: str):
+    """F2 systems: replay the case's earlier turns into a fresh session, then ask the final question."""
+    def run(case):
+        s, trace = session.new(case["id"]), []
+        for turn in case.get("turns", []):
+            session.add_turn(s, "user", turn)
+        ctx = session.context(s, mode, trace)
+        state = orchestrator.run(session.with_context(ctx, case["request"]))
+        state.trace = trace + state.trace              # summary call (if any) counts toward this case
+        state.log("memory_context", mode=mode, context_tokens=session.tokens(ctx), summarised=bool(trace))
+        return state
+    return run
+
+
+def agent(case):
+    return orchestrator.run(case["request"])
+
+
+SYSTEMS = {
+    "agent": agent,                                                       # final design
+    "baseline": lambda case: baseline.run(case["request"]),               # one-call RAG (§4.2 baseline)
+    "single": lambda case: single.run(case["request"]),                   # F3: one agent, all tools
+    "agent_opt": with_settings(agent, COMPACT_SPEC=True),                 # F7: smaller Explainer prompt
+    "agent_norag": with_settings(agent, RETRIEVAL_ENABLED=False),         # F1: no retrieval
+    "memory_none": with_memory("none"),                                   # F2 configs
+    "memory_full": with_memory("full"),
+    "memory_summary": with_memory("summary"),
+}
 SNAPSHOT = ROOT / "eval" / "memory_snapshot.json"
 MEMORY_TMP = ROOT / "eval" / ".memory_tmp.json"
 CALL_FIELDS = ("agent", "model", "temperature", "thinking_level", "tokens_in", "tokens_out", "tokens_thinking",
@@ -58,7 +92,8 @@ def git_info() -> dict:
 def settings() -> dict:
     keys = ["GEN_MODEL", "FAST_MODEL", "FALLBACK_MODEL", "EMBED_MODEL", "THINKING_LEVEL", "MAX_STEPS",
             "MAX_REVISIONS", "MAX_RETRIES", "BACKOFF_BASE_S", "REQUEST_TIMEOUT_MS", "RETRIEVAL_MODE", "TOP_K",
-            "WIKI_THRESHOLD", "WIKI_RETRIES", "NUMERIC_TOL"]
+            "WIKI_THRESHOLD", "WIKI_RETRIES", "NUMERIC_TOL", "COMPACT_SPEC",
+            "RETRIEVAL_ENABLED", "CONTEXT_BUDGET_TOKENS", "KEEP_TURNS"]
     return {k: getattr(config, k) for k in keys}
 
 
@@ -82,11 +117,11 @@ def run_case(case: dict, system: str, rep: int, trace_path: Path, git: dict) -> 
     llm.totals.update(retries=0, wait_s=0.0)
 
     t0 = time.perf_counter()
-    state = SYSTEMS[system](case["request"])
+    state = SYSTEMS[system](case)
     wall = time.perf_counter() - t0                   # includes index loading, retries and rate-limit waits
 
     try:
-        passed, detail = grade(case, state.fields)
+        passed, detail = grade(case, state.fields, state.draft)
     except Exception as e:                            # a broken grader must not kill the eval
         passed, detail = False, f"grader error: {type(e).__name__}: {e}"
 
@@ -96,6 +131,8 @@ def run_case(case: dict, system: str, rep: int, trace_path: Path, git: dict) -> 
             fh.write(json.dumps(event, default=str) + "\n")
 
     calls = [{k: e.get(k) for k in CALL_FIELDS} for e in state.trace if e["type"] == "llm"]
+    overrides = {k: v for e in state.trace if e["type"] == "settings_override" for k, v in e.items()
+                 if k not in ("t", "type")}
     tools = [{k: e.get(k) for k in ("agent", "tool", "ok", "error", "latency_s", "reason")}
              for e in state.trace if e["type"] == "tool"]
     return {
@@ -110,14 +147,14 @@ def run_case(case: dict, system: str, rep: int, trace_path: Path, git: dict) -> 
         "tokens_in": sum(c["tokens_in"] or 0 for c in calls), "tokens_out": sum(c["tokens_out"] or 0 for c in calls),
         "tokens_thinking": sum(c["tokens_thinking"] or 0 for c in calls),
         "faults": sorted(faults.ACTIVE), "run_date": datetime.datetime.now().isoformat(timespec="seconds"),
-        **git, "settings": settings(), "trace": str(trace_path.relative_to(ROOT)),
+        **git, "settings": {**settings(), **overrides}, "trace": str(trace_path.relative_to(ROOT)),
     }
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "retrieval"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "retrieval", "memory"])
     ap.add_argument("--system", default="agent", choices=sorted(SYSTEMS))
     ap.add_argument("--cases", nargs="*", help="only these case ids")
     ap.add_argument("--repeat", type=int, default=0, help="N extra runs per case → repeats.jsonl")

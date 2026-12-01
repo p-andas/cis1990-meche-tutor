@@ -1,0 +1,27 @@
+{
+ "id": "ret_008",
+ "request": "What does the parallel axis theorem say?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   215,
+   216,
+   232,
+   237,
+   238,
+   239,
+   240,
+   241,
+   255
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "centroid",
+   "distance"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'moment of inertia'"
+}

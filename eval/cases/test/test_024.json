@@ -1,0 +1,8 @@
+{
+ "grader": "needs_info",
+ "request": "A car with frontal area 2 m^2 travels at 30 m/s through air of density 1.2 kg/m^3. Find the drag force.",
+ "expected": {},
+ "notes": "missing input: drag coefficient",
+ "id": "test_024",
+ "author": "Claude Code (drafted) — verify"
+}

@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me the Carnot cycle and its maximum efficiency",
+ "expected": {
+  "citation_prefix": "wiki:"
+ },
+ "notes": "0 keyword hits in the course index, so the answer must use Wikipedia",
+ "id": "test_022",
+ "author": "Claude Code (drafted) — verify"
+}

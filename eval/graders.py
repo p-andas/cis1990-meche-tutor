@@ -36,11 +36,22 @@ def needs_info(fields: dict, expected: dict) -> tuple[bool, str]:
     return ok, f"NEEDS_INFO={fields['needs_info']}, ANSWER={fields['answer']}"
 
 
+def keywords(fields: dict, expected: dict, text: str = "") -> tuple[bool, str]:
+    """Factual short-answer check: every required term must appear in the answer text.
+    Each term may list alternatives separated by '|', e.g. "inviscid|frictionless"."""
+    body = text.lower()
+    missing = [term for term in expected["keywords"]
+               if not any(alt.strip().lower() in body for alt in term.split("|"))]
+    return not missing, f"missing {missing}" if missing else "all keywords present"
+
+
 GRADERS = {"numeric_tolerance": numeric_tolerance, "citation_present": citation_present,
-           "needs_info": needs_info}
+           "needs_info": needs_info, "keywords": keywords}
 
 
-def grade(case: dict, fields: dict | None) -> tuple[bool, str]:
+def grade(case: dict, fields: dict | None, text: str = "") -> tuple[bool, str]:
     if fields is None:
         return False, "format failure: footer missing"
+    if case["grader"] == "keywords":
+        return keywords(fields, case["expected"], text)
     return GRADERS[case["grader"]](fields, case.get("expected", {}))

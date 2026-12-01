@@ -1,0 +1,19 @@
+{
+ "id": "ret_015",
+ "request": "What is the emissivity of a surface?",
+ "gold": {
+  "source": "meam2020_L20_thermal_radiation_and_the_greenhouse_eff.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "blackbody|black body",
+   "ratio|fraction"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L20_thermal_radiation_and_the_greenhouse_eff.pdf containing 'emissivity'"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "ret_017",
+ "request": "How does pressure change with depth in a fluid at rest?",
+ "gold": {
+  "source": "meam2020_L08_fluid_properties_and_fluid_statics.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "depth",
+   "density|rho|ρ"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L08_fluid_properties_and_fluid_statics.pdf containing 'hydrostatic'"
+}

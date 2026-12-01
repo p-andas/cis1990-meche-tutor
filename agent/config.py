@@ -40,11 +40,18 @@ WIKI_RETRIES = 2          # waits 1 s, 2 s
 # --- Orchestration ---------------------------------------------------------
 MAX_STEPS = int(os.getenv("MAX_STEPS", "8"))
 MAX_REVISIONS = 2         # Critic can send the draft back at most twice
+COMPACT_SPEC = False      # F7 optimisation (system agent_opt): drop §11 worked examples from the format spec
 PYEXEC_TIMEOUT_S = 10     # python_exec kills a calculation after this long
 NUMERIC_TOL = 0.02        # ±2 % — Critic recompute check and eval numeric grader
+
+# --- Session memory (F2) ---------------------------------------------------
+CONTEXT_BUDGET_TOKENS = 1500  # conversation history allowed per request; above this, older turns are summarised
+KEEP_TURNS = 2                # most recent turns always sent verbatim
+CHARS_PER_TOKEN = 4           # rough token estimate (Gemini English text ≈ 4 chars/token)
 
 # --- Paths -----------------------------------------------------------------
 INDEX_DIR = ROOT / "index"
 PROMPTS_DIR = ROOT / "prompts"
 TRACES_DIR = ROOT / "traces"
 CONCEPTS_PATH = ROOT / "agent" / "memory" / "concepts.json"
+SESSIONS_DIR = ROOT / "agent" / "memory" / "sessions"

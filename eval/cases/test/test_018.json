@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me stress concentrations and how factors of safety are used in design",
+ "expected": {
+  "source": "meam2100_slides_2026-11-03.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_018",
+ "author": "Claude Code (drafted) — verify"
+}

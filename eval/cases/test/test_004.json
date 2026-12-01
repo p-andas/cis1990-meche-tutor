@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "A solid steel rod of 12 mm diameter carries an axial tensile load of 20 kN. Find the average normal stress in the rod.",
+ "expected": {
+  "value": 176.8388,
+  "unit": "MPa",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2100_slides_2026-11-03.pdf",
+ "id": "test_004",
+ "author": "Claude Code (drafted) — verify"
+}

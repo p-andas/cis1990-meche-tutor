@@ -1,0 +1,8 @@
+{
+ "grader": "needs_info",
+ "request": "A gas in a piston-cylinder expands at a constant pressure of 200 kPa starting from 0.1 m^3. Find the boundary work done by the gas.",
+ "expected": {},
+ "notes": "missing input: final volume",
+ "id": "test_025",
+ "author": "Claude Code (drafted) — verify"
+}

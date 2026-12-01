@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me natural convection and what the Grashof number means",
+ "expected": {
+  "source": "meam2020_L19_natural_convection_buoyancy_grashof_and_.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_015",
+ "author": "Claude Code (drafted) — verify"
+}

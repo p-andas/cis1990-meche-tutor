@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "Water flows in a pipe that narrows from 80 mm to 40 mm diameter. The speed in the 80 mm section is 1.5 m/s. Find the speed in the 40 mm section.",
+ "expected": {
+  "value": 6.0,
+  "unit": "m/s",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L09_bernoulli_and_energy_equations.pdf",
+ "id": "test_002",
+ "author": "Claude Code (drafted) — verify"
+}

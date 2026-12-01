@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "A car with drag coefficient 0.3 and frontal area 2 m^2 travels at 30 m/s through air of density 1.2 kg/m^3. Find the drag force.",
+ "expected": {
+  "value": 324.0,
+  "unit": "N",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L14_external_flow_drag_and_lift.pdf",
+ "id": "test_009",
+ "author": "Claude Code (drafted) — verify"
+}

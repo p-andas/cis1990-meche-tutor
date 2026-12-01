@@ -1,0 +1,18 @@
+{
+ "id": "ret_012",
+ "request": "At what Reynolds number does flow in a pipe stop being laminar?",
+ "gold": {
+  "source": "meam2020_L13_internal_flow.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "2300|2,300|2 300"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L13_internal_flow.pdf containing 'reynolds'"
+}

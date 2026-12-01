@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me how to analyse a control volume using mass and energy balances",
+ "expected": {
+  "source": "meam2020_L06_analysis_of_control_volumes.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_011",
+ "author": "Claude Code (drafted) — verify"
+}

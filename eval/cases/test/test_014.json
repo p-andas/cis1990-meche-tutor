@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me drag and lift forces on bodies in external flow",
+ "expected": {
+  "source": "meam2020_L14_external_flow_drag_and_lift.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_014",
+ "author": "Claude Code (drafted) — verify"
+}

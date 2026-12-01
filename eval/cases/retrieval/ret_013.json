@@ -1,0 +1,20 @@
+{
+ "id": "ret_013",
+ "request": "How is the drag coefficient defined?",
+ "gold": {
+  "source": "meam2020_L14_external_flow_drag_and_lift.pdf",
+  "pages": [
+   1,
+   2
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "density|rho|ρ",
+   "area"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L14_external_flow_drag_and_lift.pdf containing 'drag coefficient'"
+}

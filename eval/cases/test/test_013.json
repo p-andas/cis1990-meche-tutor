@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me how friction causes pressure losses in internal pipe flow",
+ "expected": {
+  "source": "meam2020_L13_internal_flow.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_013",
+ "author": "Claude Code (drafted) — verify"
+}

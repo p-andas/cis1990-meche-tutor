@@ -1,0 +1,19 @@
+{
+ "id": "ret_019",
+ "request": "What energy balance applies to a nozzle in steady flow?",
+ "gold": {
+  "source": "meam2020_L06_analysis_of_control_volumes.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "enthalpy",
+   "kinetic"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L06_analysis_of_control_volumes.pdf containing 'nozzle'"
+}

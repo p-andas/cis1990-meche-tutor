@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me entropy and how it limits the efficiency of real devices",
+ "expected": {
+  "source": "meam2020_L04_efficiency_and_entropy.pdf"
+ },
+ "notes": "topic is in this course PDF (keyword search of index/chunks.json)",
+ "id": "test_012",
+ "author": "Claude Code (drafted) — verify"
+}

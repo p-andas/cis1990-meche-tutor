@@ -1,0 +1,21 @@
+{
+ "id": "ret_010",
+ "request": "What is Poisson's ratio?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   156,
+   172
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "lateral|transverse",
+   "axial|longitudinal",
+   "strain"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'poisson'"
+}

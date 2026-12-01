@@ -1,0 +1,20 @@
+{
+ "id": "ret_002",
+ "request": "How do I identify zero-force members in a truss?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   92,
+   93
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "zero",
+   "joint"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'zero-force'"
+}

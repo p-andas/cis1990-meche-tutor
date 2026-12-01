@@ -1,0 +1,31 @@
+{
+ "id": "ret_004",
+ "request": "What is the shear stress formula for a circular shaft in torsion?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   9,
+   205,
+   207,
+   208,
+   210,
+   212,
+   221,
+   223,
+   225,
+   226,
+   227,
+   231,
+   237
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "polar moment|polar",
+   "torque"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'torsion'"
+}

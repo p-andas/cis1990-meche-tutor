@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "A 10 mm diameter pin passes through an 8 mm thick plate and carries a 6 kN load. Find the average bearing stress between the pin and the plate.",
+ "expected": {
+  "value": 75.0,
+  "unit": "MPa",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2100_slides_2026-11-03.pdf",
+ "id": "test_005",
+ "author": "Claude Code (drafted) — verify"
+}

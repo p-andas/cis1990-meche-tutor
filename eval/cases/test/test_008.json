@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "A surface of area 1.2 m^2 with emissivity 0.9 is at 400 K and sits in large surroundings at 300 K. Find the net radiation heat transfer from the surface.",
+ "expected": {
+  "value": 1071.63,
+  "unit": "W",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L20_thermal_radiation_and_the_greenhouse_eff.pdf",
+ "id": "test_008",
+ "author": "Claude Code (drafted) — verify"
+}

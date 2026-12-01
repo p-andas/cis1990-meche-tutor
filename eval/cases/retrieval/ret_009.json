@@ -1,0 +1,23 @@
+{
+ "id": "ret_009",
+ "request": "What is the flexure formula for bending stress in a beam?",
+ "gold": {
+  "source": "meam2100_slides_2026-11-03.pdf",
+  "pages": [
+   9,
+   243,
+   255,
+   262,
+   266
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "neutral axis",
+   "moment of inertia|second moment"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2100_slides_2026-11-03.pdf containing 'bending stress'"
+}

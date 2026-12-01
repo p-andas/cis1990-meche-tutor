@@ -1,0 +1,31 @@
+# Decisions log
+
+One line each: decision — reason. Newest at the bottom.
+
+## Budget (2026-11-30)
+- Free-tier daily limit for `gemini-3.5-flash-lite` is not published (rate-limit page lists no free-tier rows; per-project limits only in AI Studio). `gemini-3.5-flash` returned "limit: 20 requests/day". Assume flash-lite is higher but unknown — run in priority order and stop cleanly on a per-day 429.
+- Estimated LLM calls (from dev averages: agent 2.5/case, baseline 1, single 3.8, agent_opt 2.5):
+  test primary 4 systems × 25 ≈ 246 · repeats 5 cases × 3 × (agent, baseline, single) ≈ 110 · F1 agent + agent_norag on 20 ≈ 100 ·
+  F2 15 tasks × 3 configs ≈ 128 · test faults 2 cases × 4 ≈ 20 · dev checks ≈ 25 → **≈ 630 calls** (+ embedding calls, separate quota).
+- Priority if the quota runs out: agent, baseline primary > repeats (agent, baseline) > single primary > agent_opt primary > F1 with/without > F2 > single repeats > test faults.
+
+## Design and scope
+- Switched every generation step to `gemini-3.5-flash-lite` — `gemini-3.5-flash` free tier is 20 requests/day (hit on 2026-11-30); flash-lite passed all dev cases.
+- 503 fallback = `gemini-3.1-flash-lite` — a different model with its own quota; every call logs which model answered.
+- A per-day 429 is not retried — sleeping cannot fix a daily quota and only inflated latency (126–188 s waits seen on dev).
+- F7 bottleneck = Explainer prompt size — dev traces: Explainer = 88.7% of LLM time and 98.5% of cost; ~half its 5.4k input tokens are §11 worked examples of the format spec. Fix: `COMPACT_SPEC` flag (system `agent_opt`) drops §11.
+- F2 token count = characters / 4 — Gemini does not return token counts for arbitrary text without an extra API call; 4 chars/token is the usual English estimate and is only used for the budget check.
+- F2 conflicting facts: the summariser is told to keep only corrected values, facts are stored with a timestamp and a later summary overwrites the same name; recent turns are sent verbatim and the prompt says they override the facts table.
+- F2 eval replays only the student's earlier turns (no assistant replies) — keeps cost at one agent run per task; the final answer still depends on the earlier turns.
+- F2 session file keeps turns/summary/facts; mastery stays in the shared `agent/memory/concepts.json` — mastery is about the student, not one conversation.
+- F1 correctness with vs without retrieval uses a `keywords` grader (required terms, '|' alternatives) on the 20 retrieval questions — citation graders would trivially fail without retrieval; keyword checks are programmatic per §4.2.
+- F1 hybrid search (BM25 + embeddings, reciprocal-rank fusion) and course/source filters already existed (`agent/kb.py`); default mode stays `embed` until the retrieval comparison is in.
+
+## Cases
+- Test mix 10 numeric / 8 course-citation / 4 Wikipedia / 3 needs-info — matches the requested ~10/~8/3–4/3–4 and covers both courses and both data sources.
+- Wikipedia topics = fatigue/S-N, creep, Charpy, Carnot — each has 0 keyword hits in the course index, so a correct answer must come from Wikipedia.
+- Numeric cases use textbook relations from the course topics with round inputs; answers computed with pint in `eval/answer_scripts/make_cases.py`.
+- Retrieval gold pages come from keyword hits in `index/chunks.json` — objective and reproducible instead of hand-picked.
+- Memory tasks: facts each followed by 5 filler turns plus 6 trailing filler turns — guarantees history > 1500-token budget and that facts are not in the last 2 turns, so the summary must carry them.
+- Repeat cases fixed before any test run: test_001, test_004, test_011, test_019, test_023 — one per grader type, both courses, one Wikipedia case.
+- PROTOCOL case-authorship lines left as "TODO (Andreas)" as instructed.

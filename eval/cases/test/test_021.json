@@ -1,0 +1,10 @@
+{
+ "grader": "citation_present",
+ "request": "teach me the Charpy impact test and what it measures",
+ "expected": {
+  "citation_prefix": "wiki:"
+ },
+ "notes": "0 keyword hits in the course index, so the answer must use Wikipedia",
+ "id": "test_021",
+ "author": "Claude Code (drafted) — verify"
+}

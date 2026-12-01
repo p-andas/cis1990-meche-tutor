@@ -1,0 +1,12 @@
+{
+ "grader": "numeric_tolerance",
+ "request": "Find the gauge pressure at a depth of 3 m in a tank of water (density 1000 kg/m^3).",
+ "expected": {
+  "value": 29.43,
+  "unit": "kPa",
+  "tol": 0.02
+ },
+ "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L08_fluid_properties_and_fluid_statics.pdf",
+ "id": "test_003",
+ "author": "Claude Code (drafted) — verify"
+}

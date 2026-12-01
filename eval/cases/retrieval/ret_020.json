@@ -1,0 +1,19 @@
+{
+ "id": "ret_020",
+ "request": "How is the thermal resistance of a plane wall defined?",
+ "gold": {
+  "source": "meam2020_L16_steady_conduction_and_thermal_resistance.pdf",
+  "pages": [
+   1
+  ]
+ },
+ "grader": "keywords",
+ "expected": {
+  "keywords": [
+   "thermal resistance",
+   "conductivity"
+  ]
+ },
+ "author": "Claude Code (drafted) — verify",
+ "notes": "gold pages = pages of meam2020_L16_steady_conduction_and_thermal_resistance.pdf containing 'thermal resistance'"
+}
