@@ -3,7 +3,7 @@
     python eval/ext_checks.py                # eval/cases/dev_ext/*.json → eval/results/dev/extensions/checks.jsonl
     python eval/ext_checks.py --regression   # 4 dev cases through the evaluated agent → regression_agent.jsonl
 Scripted answers: "correct" gives the python_exec reference (numbers) or the model answer (concepts);
-"wrong" gives 3× the reference or "I am not sure". Memory starts from each case's "seed" in a temp file.
+"wrong" gives 100× the reference (outside even the ×10 Fermi band) or "I am not sure". Memory starts from each case's "seed" in a temp file.
 """
 import argparse
 import datetime
@@ -31,7 +31,7 @@ def scripted(script: str):
         ref = item.get("reference")
         if script == "correct":
             return grading.fmt(ref) if ref is not None and not item.get("follow_up_asked") else item.get("model_answer", "")
-        return grading.fmt(ref * 3) if ref is not None and not item.get("follow_up_asked") else "I am not sure."
+        return grading.fmt(ref * 100) if ref is not None and not item.get("follow_up_asked") else "I am not sure."
     return ask
 
 

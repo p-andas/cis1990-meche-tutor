@@ -62,7 +62,7 @@ def search(concept: str, trace: list) -> list[dict]:
 def download(c: dict) -> tuple[bytes, str]:
     """Image bytes + MIME type, cached on disk by URL hash."""
     ext = c["image_url"].rsplit(".", 1)[-1].lower()
-    mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}.get(ext, "image/png")
+    mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}.get(ext, "image/png")
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"{hashlib.sha1(c['image_url'].encode()).hexdigest()[:16]}.{ext}"
     if not path.exists():

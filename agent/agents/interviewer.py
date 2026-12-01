@@ -20,7 +20,8 @@ from agent.tools.wikipedia import wikipedia
 WRITER = """You run a mechanical/hardware engineering technical interview. Return JSON only: {"questions": [
  {"kind": "concept|handcalc|fermi", "concept": "<short lowercase concept name>", "question": "...",
   "code": "handcalc/fermi only: Python computing the reference from stated or assumed values; Q_ (pint) and math
-           predefined. For Fermi, state assumptions as comments. Last line: print('RESULT:', result)",
+           predefined; give EVERY input units with Q_. For Fermi, state assumptions as comments.
+           Last line: print('RESULT:', result)", "unit": "handcalc/fermi only: unit of the answer, e.g. kW",
   "rubric": "1-3 points a strong answer contains", "model_answer": "what a strong candidate would say",
   "follow_up": "one probing question to ask if the first answer is weak",
   "citations": ["wiki:... ids from COMPANY CONTEXT, if used"]}]}
@@ -46,7 +47,7 @@ def write_questions(topic: str, company: str | None, n: int, state: RunState) ->
     for q in questions:
         q["citations"] = [c for c in q.get("citations", []) if c in valid_ids]
         if q.get("kind") in ("handcalc", "fermi"):
-            q["reference"] = grading.reference(q.get("code", ""), state.trace, "interviewer")
+            q["reference"] = grading.reference(q.get("code", ""), state.trace, "interviewer", q.get("unit", ""))
             if q["reference"] is None:
                 q["kind"] = "concept"
                 state.errors.append(f"reference code failed; '{q['question'][:40]}…' graded by rubric")

@@ -5,6 +5,7 @@ Numeric answers are compared in Python; only conceptual answers are judged by th
 """
 import json
 import math
+import re
 import time
 
 from agent import config, llm
@@ -16,14 +17,20 @@ CONCEPT_GRADER = """You grade a student's short answer against a rubric. Return 
 Mark correct only if the answer covers the rubric points (wording may differ)."""
 
 
-def reference(code: str, trace: list, agent: str) -> object | None:
-    """Run generated pint code; return the RESULT quantity, or None if it fails."""
+def reference(code: str, trace: list, agent: str, unit: str = "") -> object | None:
+    """Run generated pint code; return the RESULT quantity, or None if it fails.
+    If the code forgot units but the problem declares one, the declared unit is attached."""
+    # python_exec already defines ureg/Q_; a model-written "Q_ = pint.UnitRegistry()" would break units
+    code = "\n".join(ln for ln in code.splitlines() if not re.match(r"\s*(import pint|from pint|Q_\s*=|ureg\s*=)", ln))
     t0 = time.perf_counter()
     out = python_exec(code)
     trace.append({"type": "tool", "agent": agent, "tool": "python_exec", "code": code, "result": out,
                   "ok": out.get("returncode") == 0, "latency_s": round(time.perf_counter() - t0, 2)})
     lines = [ln for ln in out.get("stdout", "").splitlines() if ln.startswith("RESULT:")]
-    return parse_quantity(lines[-1].removeprefix("RESULT:")) if lines else None
+    q = parse_quantity(lines[-1].removeprefix("RESULT:")) if lines else None
+    if q is not None and q.dimensionless and unit:
+        q = parse_quantity(f"{q.magnitude} {unit}") or q
+    return q
 
 
 def fmt(q) -> str:

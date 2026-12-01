@@ -1,0 +1,3 @@
+{"type": "tool", "agent": "diagram", "tool": "commons_search", "query": "Venturi effect", "ok": true, "n": 3, "latency_s": 0.78}
+{"type": "tool", "agent": "diagram", "tool": "commons_search", "query": "Venturi effect diagram", "ok": true, "n": 3, "latency_s": 0.53}
+{"type": "tool", "agent": "diagram", "tool": "commons_search", "query": "Venturi effect schematic", "ok": true, "n": 1, "latency_s": 0.55}

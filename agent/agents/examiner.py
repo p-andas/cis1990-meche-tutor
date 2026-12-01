@@ -24,7 +24,7 @@ Return JSON only: {"problems": [
   "rubric": "conceptual only: 1-3 points a correct answer must contain",
   "model_answer": "worked solution or ideal answer"}]}
 Core = recall/define (usually conceptual). Applied = use on a new case (numeric, concrete values with units).
-Stretch = explain, extend or find a limit (numeric or conceptual). Every numeric question states all its inputs."""
+Stretch = explain, extend or find a limit (numeric or conceptual). Every numeric question states all its inputs. In code, give EVERY input units with Q_ so RESULT has units."""
 
 
 def write_problems(concept: str, n: int, state: RunState) -> list[dict]:
@@ -41,7 +41,7 @@ def write_problems(concept: str, n: int, state: RunState) -> list[dict]:
     for p in problems:
         p["citations"] = [c for c in p.get("citations", []) if c in valid_ids]     # drop invented ids
         if p.get("kind") == "numeric":
-            p["reference"] = grading.reference(p.get("code", ""), state.trace, "examiner")
+            p["reference"] = grading.reference(p.get("code", ""), state.trace, "examiner", p.get("unit", ""))
             if p["reference"] is None:                                            # code failed → can't grade a number
                 p["kind"] = "conceptual"
                 p["rubric"] = p.get("rubric") or "Method matches the model answer."
