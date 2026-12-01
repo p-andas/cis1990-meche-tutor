@@ -1,35 +1,39 @@
 flowchart TB
-    U([Student request]) --> O
+    U([Student: run.py]) --> MODE{"--mode"}
+    MODE -- "learn (default)" --> O
+    MODE -- "practice" --> EX
+    MODE -- "interview" --> IV
 
-    subgraph Agent["Multi-agent system (MAX_STEPS = 8)"]
-        O["Orchestrator<br/>flash-lite, temp 0<br/>plan: concept, search query,<br/>prereqs, needs_external"]
-        R["Researcher<br/>no LLM"]
-        E["Explainer<br/>flash-lite, temp 0.3<br/>revision2.md format + footer"]
-        C["Critic<br/>flash-lite, temp 0"]
-        O --> R --> E --> C
-        C -- "issues (≤ 2 revisions)" --> E
+    subgraph Learn["Learn mode: multi-agent tutor (MAX_STEPS = 8)"]
+        direction TB
+        O["Orchestrator<br/>plan: concept, query,<br/>prereqs, needs_external"] --> R["Researcher<br/>course notes, then Wikipedia<br/>if weak match"]
+        R --> E["Explainer<br/>revision-guide format<br/>+ 4-field footer"]
+        E --> C["Critic<br/>citations, NEEDS_INFO,<br/>numeric recompute in code"]
+        C -- "issues, ≤ 2 revisions" --> E
     end
 
-    subgraph Data["Data sources"]
-        KB[("Course index<br/>18 PDFs → 341 chunks<br/>gemini-embedding-2")]
-        W[("Wikipedia<br/>MediaWiki API")]
+    subgraph Modes["Practice and interview modes"]
+        direction LR
+        EX["Examiner<br/>Core / Applied / Stretch<br/>graded, mastery ±1"]
+        IV["Interviewer<br/>concept, hand calc, Fermi<br/>follow-up, debrief"]
     end
 
-    subgraph Tools["Sandboxed tool"]
-        P["python_exec<br/>pint, ast allow-list,<br/>isolated subprocess, 10 s"]
+    C --> OUT(["Answer + footer"])
+    OUT -- "--diagrams" --> D["Diagram agent<br/>Commons image, vision score ≥ 2,<br/>key + how to read, plot fallback"]
+    OUT -- "--pdf" --> PDF["PDF export"]
+
+    subgraph Shared["Shared tools, data and memory"]
+        direction LR
+        KB[("Course index<br/>18 PDFs, 341 chunks")]
+        W[("Wikipedia")]
+        CM[("Wikimedia<br/>Commons")]
+        P["python_exec<br/>pint sandbox"]
+        M[("Mastery<br/>concepts.json")]
     end
 
-    R -- "kb_search" --> KB
-    R -- "if top similarity < 0.72<br/>or needs_external" --> W
-    C -- "recompute numeric ANSWER" --> P
-    C -. "citation ids exist?" .-> KB
+    Learn --> Shared
+    Modes --> Shared
+    D --> Shared
 
-    M[("concepts.json<br/>mastery store")]
-    E -. "reads mastery → PREREQ_GAPS" .-> M
-    O -. "marks concept seen" .-> M
-
-    C --> OUT(["Answer + footer<br/>ANSWER / CITATIONS /<br/>PREREQ_GAPS / NEEDS_INFO"])
-    OUT --> G["eval/graders.py<br/>numeric ±2% · citation · needs_info"]
-
-    T[("traces/*.jsonl<br/>every LLM + tool call:<br/>tokens, latency, retries")]
-    Agent -.-> T
+    INF["Every call: Gemini backup chain + JSONL trace"]
+    Shared ~~~ INF
