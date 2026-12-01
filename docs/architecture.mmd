@@ -1,39 +1,52 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 30, "rankSpacing": 40}}}%%
 flowchart TB
-    U([Student: run.py]) --> MODE{"--mode"}
-    MODE -- "learn (default)" --> O
-    MODE -- "practice" --> EX
-    MODE -- "interview" --> IV
+    U(["Student · run.py with a --mode flag"])
+    U -- "learn (default)" --> O
+    U -- "practice" --> EX
+    U -- "interview" --> IV
 
-    subgraph Learn["Learn mode: multi-agent tutor (MAX_STEPS = 8)"]
+    subgraph LEARN["LEARN — evaluated on held-out test"]
         direction TB
-        O["Orchestrator<br/>plan: concept, query,<br/>prereqs, needs_external"] --> R["Researcher<br/>course notes, then Wikipedia<br/>if weak match"]
-        R --> E["Explainer<br/>revision-guide format<br/>+ 4-field footer"]
-        E --> C["Critic<br/>citations, NEEDS_INFO,<br/>numeric recompute in code"]
+        O["<b>Orchestrator</b><br/>JSON plan: concept, query,<br/>prereqs, needs_external"]
+        R["<b>Researcher</b> (no LLM)<br/>course search; Wikipedia if<br/>similarity < 0.72 or needs_external"]
+        E["<b>Explainer</b><br/>revision2.md format<br/>+ 4-field footer"]
+        C["<b>Critic</b><br/>citations · NEEDS_INFO ·<br/>recompute numbers ±2%"]
+        OUT(["Lesson + footer"])
+        O --> R --> E --> C
         C -- "issues, ≤ 2 revisions" --> E
+        C --> OUT
     end
 
-    subgraph Modes["Practice and interview modes"]
-        direction LR
-        EX["Examiner<br/>Core / Applied / Stretch<br/>graded, mastery ±1"]
-        IV["Interviewer<br/>concept, hand calc, Fermi<br/>follow-up, debrief"]
+    subgraph PRACTICE["PRACTICE"]
+        EX["<b>Examiner</b><br/>Core / Applied / Stretch problems<br/>numbers ±2% + units · concepts by rubric<br/><i>uses: course index · python_exec<br/>reference answers · mastery ±1</i>"]
     end
 
-    C --> OUT(["Answer + footer"])
-    OUT -- "--diagrams" --> D["Diagram agent<br/>Commons image, vision score ≥ 2,<br/>key + how to read, plot fallback"]
-    OUT -- "--pdf" --> PDF["PDF export"]
+    subgraph INTERVIEW["INTERVIEW"]
+        IV["<b>Interviewer</b><br/>concept · hand calc · Fermi (×10)<br/>one follow-up → debrief .md<br/><i>uses: python_exec reference answers ·<br/>Wikipedia (--company) · mastery ±1</i>"]
+    end
 
-    subgraph Shared["Shared tools, data and memory"]
+    OUT -- "--diagrams" --> D["<b>Diagram agent</b><br/>Commons image, vision score ≥ 2/3<br/>+ key and how to read it<br/><i>fallback: matplotlib plot,<br/>values from python_exec</i>"]
+    OUT -- "--pdf" --> X["<b>Export</b><br/>PDF → output/mode/Topic/"]
+    EX -- "--pdf" --> X
+    IV -- "--pdf" --> X
+
+    subgraph SRC["Data sources, tools and memory"]
         direction LR
-        KB[("Course index<br/>18 PDFs, 341 chunks")]
+        KB[("Course index<br/>18 PDFs · 341 chunks")]
         W[("Wikipedia")]
         CM[("Wikimedia<br/>Commons")]
         P["python_exec<br/>pint sandbox"]
         M[("Mastery<br/>concepts.json")]
+        KB ~~~ W ~~~ CM ~~~ P ~~~ M
     end
 
-    Learn --> Shared
-    Modes --> Shared
-    D --> Shared
+    LEARN --> SRC
+    PRACTICE --> SRC
+    INTERVIEW --> SRC
+    D --> SRC
 
-    INF["Every call: Gemini backup chain + JSONL trace"]
-    Shared ~~~ INF
+    NOTE["<b>Every LLM call:</b> backup chain 3.5-flash-lite → 3.1-flash-lite → 3.8-flash → 3.5-flash<br/><b>Course search:</b> embeddings, BM25 fallback when the embedding quota is used up<br/><b>Traces:</b> every LLM and tool call logged (JSONL)"]
+    SRC ~~~ NOTE
+
+    style LEARN fill:#eef6ee,stroke:#3a7d44,stroke-width:2px
+    style NOTE fill:#fff8e0,stroke:#c9a227
