@@ -29,3 +29,8 @@ One line each: decision — reason. Newest at the bottom.
 - Memory tasks: facts each followed by 5 filler turns plus 6 trailing filler turns — guarantees history > 1500-token budget and that facts are not in the last 2 turns, so the summary must carry them.
 - Repeat cases fixed before any test run: test_001, test_004, test_011, test_019, test_023 — one per grader type, both courses, one Wikipedia case.
 - PROTOCOL case-authorship lines left as "TODO (Andreas)" as instructed.
+
+## Runs and analysis
+- `eval/run_all.py` added after the freeze (orchestration only) — a per-day 429 must not be saved as a failed case, and run_eval.py could not be changed post-freeze.
+- Git state recorded once at the start of run_all — writing docs while runs are in progress must not mark result rows dirty.
+- F1 retrieval comparison: TF-IDF 20/20, BM25 20/20, hybrid 20/20, embed 19/20 — ceiling effect; gold pages were labelled by keyword, which favours word-matching methods (stated as a limitation, not hidden). Default retrieval mode stays `embed` (frozen design).

@@ -47,6 +47,29 @@ uv run python eval/run_eval.py --split dev --system agent --fault wiki_down --ca
 ```
 Interrupted runs resume where they stopped. Protocol, freeze commit and settings: [eval/PROTOCOL.md](eval/PROTOCOL.md).
 
+All post-freeze jobs in priority order (stops cleanly, without saving a row, if the daily quota runs out):
+```bash
+uv run python eval/run_all.py
+uv run python eval/validate_cases.py                   # check every case file without running the agent
+uv run python eval/answer_scripts/make_cases.py        # how the test/retrieval/memory cases and answers were made
+```
+
+## Session mode (F2 memory)
+
+```bash
+uv run python run.py "My wall is 0.2 m thick, area 3 m^2, k = 0.9 W/(m K)." --session wall
+uv run python run.py "Correction: 0.25 m thick. ΔT is 25 K. What is the heat rate?" --session wall
+uv run python run.py "<question>" --session wall --memory full     # or none
+```
+- **What is saved** (`agent/memory/sessions/<id>.json`): recent turns verbatim, a running summary of older turns,
+  and a facts table of values the student stated (each with the time it was recorded). Concept mastery is saved
+  separately in `agent/memory/concepts.json` (shared across sessions).
+- **When**: after every turn. When the history exceeds `CONTEXT_BUDGET_TOKENS` (1500, estimated as characters/4),
+  all but the last 2 turns are summarised by one LLM call into the summary + facts.
+- **Retrieved**: on the next turn, summary + facts + last 2 turns are put before the question (`--memory summary`, default).
+- **Conflicting facts**: the newer value wins — the summariser keeps only corrected values, a later summary overwrites
+  a fact with the same name, and recent turns (sent verbatim) are labelled as overriding the facts table.
+
 ## Reproduce the statistics (no model calls)
 
 ```bash
