@@ -101,6 +101,6 @@ Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent
   Wikipedia call hit the Gemini free-tier **embedding quota** (HTTP 429, "exceeded your current quota"), not because of
   a code change (`eval/results/dev/extensions/regression_agent.jsonl`, trace `traces/regression_dev_004.jsonl`).
   **Waiver (author's decision, 2026-12-01):** merged on the strength of check 1 (additive-only diff) plus 3/4 with the
-  4th failing on infrastructure. Rerun after the quota resets; if it is not 4/4, revert the merge commit.
+  4th failing on infrastructure. Merge commit `93f68d3`. Rerun after the quota resets; if it is not 4/4, revert it.
 - Extension dev checks: `eval/results/dev/extensions/checks.jsonl` — 12/13 pass; ext_interview_2 (company-tailored
   interview) blocked by the embedding quota and a Wikimedia HTTP 429 rate limit.

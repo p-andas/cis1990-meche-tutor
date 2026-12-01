@@ -42,7 +42,7 @@ Practice mode (Examiner), mock interview, Diagram agent (+ matplotlib plot fallb
 
 Protection: diff vs `eval-freeze` additive-only (PASS); agent dev regression 3/4 — dev_004 failed on the Gemini
 embedding quota 429 only. **Merged with a logged waiver** (your choice). After the quota resets (~03:00 ET):
-`uv run python eval/ext_checks.py --regression` → expect 4/4; if not, `git revert -m 1 <merge commit>`.
+`uv run python eval/ext_checks.py --regression` → expect 4/4; if not, `git revert -m 1 93f68d3` (the merge commit).
 
 ## Your checklist
 1. **Verify the cases**: skim `eval/cases/test/*.json`, `retrieval/`, `memory/` and the answers in `eval/answer_scripts/make_cases.py`.
