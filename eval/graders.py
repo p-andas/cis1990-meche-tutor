@@ -17,10 +17,15 @@ def numeric_tolerance(fields: dict, expected: dict) -> tuple[bool, str]:
 
 
 def citation_present(fields: dict, expected: dict) -> tuple[bool, str]:
-    """At least one cited chunk_id must come from the expected source file."""
+    """expected {"source": "<pdf>"}: a citation comes from that PDF;
+    expected {"citation_prefix": "wiki:"}: a citation id starts with that prefix."""
+    if "citation_prefix" in expected:
+        hits = [c for c in fields["citations"] if c.startswith(expected["citation_prefix"])]
+        return bool(hits), f"citations {fields['citations']}; want prefix {expected['citation_prefix']!r}"
     chunks, _ = kb.load()
     source_of = {c["chunk_id"]: c["source"] for c in chunks}
-    cited_sources = {source_of.get(cid, "?unknown") for cid in fields["citations"]}
+    cited_sources = {source_of.get(cid, "wikipedia" if cid.startswith("wiki:") else "?unknown")
+                     for cid in fields["citations"]}
     ok = expected["source"] in cited_sources
     return ok, f"cited sources {sorted(cited_sources) or '[]'}; want {expected['source']}"
 

@@ -18,20 +18,7 @@ from agent import config, kb, llm
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)   # silence harmless "wrong pointing object" noise
 
-def chunk_text(text: str, size: int, overlap: int) -> list[str]:
-    """Split text into ~size-char windows, breaking at whitespace where possible."""
-    text = re.sub(r"\s+", " ", text).strip()
-    chunks, start = [], 0
-    while start < len(text):
-        end = min(start + size, len(text))
-        if end < len(text):                      # back up to a space so words aren't cut
-            space = text.rfind(" ", start + size // 2, end)
-            end = space if space != -1 else end
-        chunks.append(text[start:end].strip())
-        if end == len(text):
-            break
-        start = end - overlap
-    return [c for c in chunks if len(c) > 40]    # drop near-empty fragments
+chunk_text = kb.chunk_text                            # shared with the Wikipedia tool
 
 
 def chunk_pdf(path: Path, course: str, week: str) -> list[dict]:

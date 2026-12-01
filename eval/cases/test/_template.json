@@ -1,0 +1,8 @@
+{
+  "id": "test_001",
+  "grader": "numeric_tolerance",
+  "request": "Write the exact question the student would type.",
+  "expected": {"value": 63.66, "unit": "MPa", "tol": 0.02},
+  "author": "your name",
+  "notes": "Where the answer comes from (slide/page or your own working)."
+}

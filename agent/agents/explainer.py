@@ -4,8 +4,8 @@ The format spec is loaded at runtime from prompts/<style>.md (revision2 by defau
 """
 import re
 
-from agent import config, llm
-from agent.fields import parse_fields
+from agent import config, faults, llm
+from agent.fields import parse_fields, strip_footer
 from agent.memory import store
 from agent.state import RunState
 
@@ -36,11 +36,16 @@ def load_spec(style: str) -> str:
     return re.sub(r"\A---.*?---\s*", "", text, flags=re.DOTALL)   # drop YAML frontmatter
 
 
+def _excerpt(s: dict) -> str:
+    """[chunk_id] (source p.N) + text. Wikipedia excerpts have no page number."""
+    where = f"{s['source']} p.{s['page']}" if s.get("page") else s["source"]
+    return f"[{s['chunk_id']}] ({where})\n{s['text']}"
+
+
 def build_prompt(state: RunState, feedback: list[str]) -> str:
-    excerpts = "\n\n".join(f"[{s['chunk_id']}] ({s['source']} p.{s['page']})\n{s['text']}"
-                           for s in state.sources) or "(no course excerpts found)"
+    excerpts = "\n\n".join(_excerpt(s) for s in state.sources) or "(no excerpts found)"
     prereqs = state.plan.get("prereqs", [])
-    mastery = store.mastery_of(prereqs + [state.plan.get("concept", "")])
+    mastery = store.mastery_of(prereqs + [state.plan.get("concept") or ""])
     parts = [f"REQUEST:\n{state.request}",
              f"PLAN: concept={state.plan.get('concept')!r}, task={state.plan.get('task')!r}, prereqs={prereqs}",
              f"STUDENT MASTERY: {mastery}",
@@ -55,4 +60,6 @@ def run(state: RunState, feedback: list[str] | None = None) -> None:
     system = CONTRACT + load_spec(state.style)
     state.draft = llm.generate(build_prompt(state, feedback or []), system=system,
                                agent="explainer", trace=state.trace)
+    if "bad_footer" in faults.ACTIVE and not feedback:     # injected fault: first draft loses its footer
+        state.draft = strip_footer(state.draft)
     state.fields = parse_fields(state.draft)

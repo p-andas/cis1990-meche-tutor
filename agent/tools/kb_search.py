@@ -1,14 +1,18 @@
-"""Tool: semantic search over the ingested course PDFs. Used only by the Researcher."""
-from agent import config, kb, llm
+"""Tool: search over the ingested course PDFs. Used only by the Researcher (and the single agent)."""
+from agent import config, faults, kb, llm
 
 
-def kb_search(query: str, k: int = config.TOP_K) -> dict:
-    """Returns {"results": [...]} or {"error": "..."} — never raises."""
+def kb_search(query: str, k: int = config.TOP_K, mode: str = config.RETRIEVAL_MODE,
+              course: str | None = None, source: str | None = None) -> dict:
+    """Returns {"results": [...], "top_similarity": float} or {"error": "..."} — never raises."""
     try:
-        qvec = llm.embed([query], task_type="RETRIEVAL_QUERY")[0]
-        hits = kb.search(qvec, k=k)
+        if "kb_raise" in faults.ACTIVE:
+            raise RuntimeError("injected fault: index read failed")
+        qvec = None if mode == "bm25" else llm.embed([query], task_type="RETRIEVAL_QUERY")[0]
+        hits = kb.search(qvec, k=k, query_text=query, mode=mode, course=course, source=source)
     except Exception as e:
-        return {"error": f"kb_search failed: {e}"}
+        return {"error": f"kb_search failed: {type(e).__name__}: {e}"}
     if not hits:
-        return {"error": "index is empty — run: python ingest.py data/*.pdf"}
-    return {"results": hits}
+        return {"error": "no matching chunks (index empty or filter too narrow) — run: python ingest.py data/*.pdf"}
+    sims = [h["similarity"] for h in hits if h["similarity"] is not None]
+    return {"results": hits, "top_similarity": max(sims) if sims else None}

@@ -17,7 +17,9 @@ PLAN_SYSTEM = """You plan runs for a mechanical-engineering tutor. Return JSON o
 {"concept": "<short lowercase noun phrase naming the main concept>",
  "task": "teach" | "solve",
  "search_query": "<query to find the relevant pages in course notes>",
- "prereqs": ["<up to 3 lowercase prerequisite concepts>"]}"""
+ "prereqs": ["<up to 3 lowercase prerequisite concepts>"],
+ "needs_external": <true if the question needs facts unlikely to be in undergraduate
+                    statics/strength-of-materials or intro thermal-fluids course notes, else false>}"""
 
 
 class StopRun(Exception):
@@ -33,7 +35,8 @@ def _step(state: RunState, agent: str) -> None:
 
 
 def plan(state: RunState) -> None:
-    fallback = {"concept": state.request[:60].lower(), "task": "teach", "search_query": state.request, "prereqs": []}
+    fallback = {"concept": state.request[:60].lower(), "task": "teach", "search_query": state.request,
+                "prereqs": [], "needs_external": False}
     raw = llm.generate(f"REQUEST: {state.request}", system=PLAN_SYSTEM, agent="orchestrator",
                        trace=state.trace, temperature=0.0, json_mode=True)
     try:

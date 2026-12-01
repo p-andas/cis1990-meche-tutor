@@ -1,0 +1,8 @@
+{
+  "id": "dev_004",
+  "grader": "citation_present",
+  "request": "teach me hoop stress in thin-walled pressure vessels",
+  "expected": {"citation_prefix": "wiki:"},
+  "author": "Claude (dev case)",
+  "notes": "Hoop stress is not in the course PDFs (0 keyword hits; kb top similarity 0.68), so the Researcher must call Wikipedia and the answer must cite a wiki: excerpt."
+}

@@ -7,6 +7,7 @@ import argparse
 import json
 import sys
 
+from agent import faults
 from agent.agents import orchestrator
 from agent.fields import strip_footer
 
@@ -17,7 +18,10 @@ def main() -> int:
     ap.add_argument("request")
     ap.add_argument("--style", choices=["revision2", "revision"], default="revision2",
                     help="format spec in prompts/ (default revision2)")
+    ap.add_argument("--fault", action="append", default=[], choices=sorted(faults.NAMES),
+                    help="inject a failure to test recovery (repeatable)")
     args = ap.parse_args()
+    faults.ACTIVE.update(args.fault)
 
     print(f"… working (style={args.style})\n")
     state = orchestrator.run(args.request, style=args.style)

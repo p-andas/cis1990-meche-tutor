@@ -10,7 +10,7 @@ Returns a verdict dict; issues are fed back to the Explainer as revision instruc
 """
 import re
 
-from agent import config, kb, llm
+from agent import config, faults, kb, llm
 from agent.fields import strip_footer
 from agent.state import RunState
 from agent.tools.python_exec import python_exec
@@ -55,7 +55,8 @@ def run(state: RunState) -> dict:
                            "ANSWER / CITATIONS / PREREQ_GAPS / NEEDS_INFO."]}
     issues = []
 
-    valid, supplied = kb.chunk_ids(), {s["chunk_id"] for s in state.sources}
+    supplied = {s["chunk_id"] for s in state.sources}       # course chunks + wiki:<title>#<n> excerpts
+    valid = kb.chunk_ids() | supplied
     unknown = [c for c in f["citations"] if c not in valid]
     unsupplied = [c for c in f["citations"] if c in valid and c not in supplied]
     if unknown:
@@ -72,7 +73,13 @@ def run(state: RunState) -> dict:
         if given is None:
             issues.append(f"ANSWER {f['answer']!r} is not parseable; write '<number> <unit>', e.g. 63.7 MPa.")
         else:
-            rc = _recompute(state)
+            try:
+                if "critic_llm_fail" in faults.ACTIVE:
+                    raise llm.LLMError("injected fault: Critic LLM call failed")
+                rc = _recompute(state)
+            except llm.LLMError as e:           # can't verify → mark unverified, but keep the answer
+                rc = {"error": str(e)}
+                state.errors.append(f"critic recompute failed: {e}")
             if "error" in rc:
                 verdict.update(numeric_check="error", recompute_error=rc["error"][-300:])
             else:
