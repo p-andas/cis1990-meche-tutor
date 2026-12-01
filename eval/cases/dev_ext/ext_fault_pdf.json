@@ -1,0 +1,9 @@
+{
+ "id": "ext_fault_pdf",
+ "feature": "pdf",
+ "fault": "pdf_missing",
+ "args": {
+  "source": "dev_result:dev_001"
+ },
+ "expect": "completes; no PDF; HTML kept; clear message"
+}

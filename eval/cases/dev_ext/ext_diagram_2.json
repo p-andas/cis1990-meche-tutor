@@ -1,0 +1,9 @@
+{
+ "id": "ext_diagram_2",
+ "feature": "diagram",
+ "args": {
+  "concept": "Venturi effect",
+  "explanation": "In a converging pipe the speed rises and the static pressure falls (Bernoulli, continuity A1 v1 = A2 v2)."
+ },
+ "expect": "a diagram with vision score >= 2 is selected"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "ext_pdf_1",
+ "feature": "pdf",
+ "args": {
+  "source": "dev_result:dev_002"
+ },
+ "expect": "PDF of a real revision-guide answer exists and is non-empty"
+}
