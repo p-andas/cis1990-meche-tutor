@@ -26,11 +26,17 @@ COMMONS = "https://commons.wikimedia.org/w/api.php"
 CACHE = config.ROOT / "output" / "cache" / "diagrams"
 MAX_CANDIDATES = 6
 MIN_SCORE = 2
-VISION = """You check whether an image is a good teaching diagram. Return JSON only:
-{"shows_concept": true|false, "labels_readable": true|false, "notation_consistent": true|false, "reason": "<one sentence>"}
+VISION = """You check whether an image is a good teaching diagram, and explain how to read it. Return JSON only:
+{"shows_concept": true|false, "labels_readable": true|false, "notation_consistent": true|false, "reason": "<one sentence>",
+ "diagram_type": "<what kind of diagram, e.g. 'process schematic using standard component symbols', 'T-s diagram', 'free-body diagram'>",
+ "key": [{"label": "<symbol or text exactly as it appears>", "meaning": "<component or quantity, in plain English>"}],
+ "how_to_read": "<1-2 sentences: where to start, which way to follow it, how it links to the EXPLANATION (e.g. state numbers)>"}
 shows_concept: the image clearly illustrates CONCEPT (not just a photo of something related).
 labels_readable: any text/labels in the image are legible at this size (true if it needs none).
-notation_consistent: symbols/terms do not contradict the EXPLANATION excerpt (true if no symbols)."""
+notation_consistent: symbols/terms do not contradict the EXPLANATION excerpt (true if no symbols).
+key: one entry for EVERY letter, number or symbol label visible in the image (translate non-English labels,
+explain dots over symbols and arrows) — do not skip any.
+If you cannot tell what a label means, give "unclear" rather than guessing."""
 
 
 def _plain(html: str) -> str:
@@ -132,6 +138,19 @@ def plot_fallback(concept: str, explanation: str, trace: list) -> dict | None:
     return {"path": str(path), "title": spec.get("title", concept)}
 
 
+def legend(c: dict) -> list[str]:
+    """'How to read this diagram' block from the vision check: type, key to every label, reading order."""
+    lines = []
+    if c.get("diagram_type"):
+        lines.append(f"**Diagram type:** {c['diagram_type']}")
+    key = [k for k in c.get("key") or [] if isinstance(k, dict) and k.get("label")]
+    if key:
+        lines += ["", "| Label | Meaning |", "|---|---|"] + [f"| {k['label']} | {k.get('meaning', 'unclear')} |" for k in key]
+    if c.get("how_to_read"):
+        lines += ["", f"**How to read it:** {c['how_to_read']}"]
+    return lines + [""] if lines else []
+
+
 def run(concept: str, explanation: str, trace: list) -> dict:
     """Returns {"selected", "candidates", "plot", "markdown", "errors"} — never raises."""
     errors, candidates = [], []
@@ -154,6 +173,7 @@ def run(concept: str, explanation: str, trace: list) -> dict:
             md += [f"![{c['title']}]({c['local_path']})", "",
                    f"*{c['title'].removeprefix('File:')}* — vision score {c['score']}/3 ({c.get('reason', '')}). "
                    f"Source: {c['page_url']} · Author: {c['author']} · Licence: {c['license']}", ""]
+            md += legend(c)
     else:
         if errors and not candidates:
             why = "Wikimedia Commons could not be searched"
