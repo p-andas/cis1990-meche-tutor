@@ -12,7 +12,7 @@
 import datetime
 import json
 
-from agent import config, grading, llm
+from agent import config, export, grading, llm
 from agent.memory import store
 from agent.state import RunState
 from agent.tools.wikipedia import wikipedia
@@ -126,8 +126,6 @@ def save_debrief(topic: str, company: str | None, results: list[dict], state: Ru
         md += [f"**Model answer:** {r['model_answer']}", ""]
         if r["citations"]:
             md += [f"Sources: {', '.join(r['citations'])}", ""]
-    out_dir = config.ROOT / "output" / "interviews"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{datetime.datetime.now():%Y%m%d-%H%M%S}.md"
+    path = export.output_file("interviews", company or topic or "General", "Interview")
     path.write_text("\n".join(md), encoding="utf-8")
     return str(path.relative_to(config.ROOT))

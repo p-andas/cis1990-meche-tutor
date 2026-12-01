@@ -9,9 +9,7 @@ Post-freeze extensions (all opt-in; the default learn path above is unchanged):
     python run.py --mode interview --company "Boston Dynamics"    # mock interview + debrief
 """
 import argparse
-import datetime
 import json
-import re
 import sys
 
 from agent import faults
@@ -74,7 +72,7 @@ def main() -> int:
         print("\n" + diagrams["markdown"])
     if args.pdf and state.draft:
         body = strip_footer(state.draft) + ("\n\n" + diagrams["markdown"] if diagrams else "")
-        print("PDF:", export.to_pdf(body, output_path("learn", args.request), args.request)[1])
+        print("PDF:", export.to_pdf(body, export.output_file("learn", state.plan.get("concept") or args.request), args.request)[1])
     print("\n" + "=" * 70)
     print("FIELDS:", json.dumps(state.fields) if state.fields else "MISSING → format failure")
     for i, v in enumerate(state.critic_verdicts):
@@ -95,9 +93,6 @@ def main() -> int:
     return 0 if state.status in ("passed", "unverified") else 1
 
 
-def output_path(kind: str, text: str):
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower())[:40].strip("-") or kind
-    return config.ROOT / "output" / f"{datetime.datetime.now():%Y%m%d-%H%M%S}_{kind}_{slug}.md"
 
 
 def ask(prompt: str, _item=None) -> str:
@@ -111,7 +106,7 @@ def run_practice(args) -> int:
     result = examiner.practice(args.request, n=args.n or 3, ask=ask)
     print(f"TRACE: saved → {orchestrator.save_trace(result['state'])}")
     if args.pdf and result["markdown"]:
-        print("PDF:", export.to_pdf(result["markdown"], output_path("practice", args.request), args.request)[1])
+        print("PDF:", export.to_pdf(result["markdown"], export.output_file("practice", args.request, "Practice"), args.request)[1])
     return 0 if result["results"] else 1
 
 

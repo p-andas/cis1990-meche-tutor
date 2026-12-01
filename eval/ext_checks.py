@@ -82,9 +82,9 @@ def check_pdf(c: dict, trace: list) -> tuple[bool, dict]:
     case_id = c["args"]["source"].split(":")[1]
     rows = [json.loads(line) for line in (ROOT / "eval/results/dev/agent/primary.jsonl").read_text(encoding="utf-8").splitlines()]
     md = strip_footer(next(r["output"] for r in rows if r["id"] == case_id))
-    pdf, msg = export.to_pdf(md, ROOT / "output" / "checks" / f"{c['id']}.md", c["id"])
+    pdf, msg = export.to_pdf(md, ROOT / "output" / "_dev-checks" / f"{c['id']}.md", c["id"])
     size = pdf.stat().st_size if pdf else 0
-    html_ok = (ROOT / "output" / "checks" / f"{c['id']}.html").exists()
+    html_ok = (ROOT / "output" / "_dev-checks" / f"{c['id']}.html").exists()
     ok = size > 1000 if not c.get("fault") else (pdf is None and html_ok)
     return ok, {"pdf_bytes": size, "html_kept": html_ok, "message": msg}
 

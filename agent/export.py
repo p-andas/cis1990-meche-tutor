@@ -8,12 +8,28 @@
 If rendering fails, the HTML file is kept and a clear message is returned — never a crash.
 """
 import base64
+import datetime
 import html
 import mimetypes
 import re
 from pathlib import Path
 
-from agent import faults
+from agent import config, faults
+
+
+def readable(text: str) -> str:
+    """'teach me the Rankine cycle' -> 'Rankine cycle' (safe as a Windows folder/file name)."""
+    text = re.sub(r"(?i)^\s*(teach me|explain|tell me about|what is|what are)\s+(about\s+|how\s+)?(the\s+)?", "", text)
+    text = re.sub(r'[<>:"/\\|?*\n]+', " ", text).strip(" .")[:60].strip() or "untitled"   # Windows-safe
+    return text[0].upper() + text[1:]
+
+
+def output_file(kind: str, topic: str, label: str | None = None, ext: str = ".md") -> Path:
+    """output/<kind>/<Topic>/<Label> (YYYY-MM-DD HH-MM)<ext> — one folder per mode and topic, readable names."""
+    folder = config.ROOT / "output" / kind / readable(topic)
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H-%M")
+    return folder / f"{label or readable(topic)} ({stamp}){ext}"
 
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>{title}</title>
@@ -88,6 +104,7 @@ def to_pdf(md_text: str, out_path: Path, title: str = "MechE Tutor") -> tuple[Pa
             page.pdf(path=str(pdf_path), format="A4", print_background=True,
                      margin={"top": "16mm", "bottom": "16mm", "left": "14mm", "right": "14mm"})
             browser.close()
+        html_path.unlink(missing_ok=True)                    # only kept when PDF rendering fails
         return pdf_path, f"PDF saved (Ctrl+click to open): {pdf_path.as_uri()}"
     except Exception as e:
         return None, f"PDF export failed ({type(e).__name__}: {str(e)[:120]}) — HTML saved: {html_path.as_uri()}"
