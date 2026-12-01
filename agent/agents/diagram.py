@@ -5,8 +5,10 @@
 3. Vision check per candidate (Gemini, JSON): shows the concept? labels readable? consistent with the
    explanation's notation? Score = number of "yes" answers (0-3).
 4. Keep the best candidates with score ≥ MIN_SCORE (up to 2) and embed them with source URL + author + licence.
+5. If none qualify and the concept is a plottable relation, draw a matplotlib plot (numbers from python_exec).
 Failures (Commons down, download or vision error) are logged and skipped — the explanation is still returned.
 """
+import ast
 import hashlib
 import json
 import re
@@ -16,6 +18,7 @@ import requests
 from google.genai import types
 
 from agent import config, faults, llm
+from agent.tools.python_exec import python_exec
 from agent.tools.wikipedia import HEADERS
 
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -85,15 +88,57 @@ def score(c: dict, concept: str, explanation: str, trace: list) -> dict:
     return {**d, "score": sum(bool(d.get(k)) for k in ("shows_concept", "labels_readable", "notation_consistent"))}
 
 
+PLOTTER = """Decide whether CONCEPT is a quantitative relation worth plotting as y against x (e.g. drag force vs speed,
+hydrostatic pressure vs depth). Return JSON only:
+{"plottable": true|false, "title": "...", "x_label": "name (unit)", "y_label": "name (unit)",
+ "code": "numpy/math only: build xs and ys (<= 200 points) from typical values, then
+          print('XS:', [float(v) for v in xs]) and print('YS:', [float(v) for v in ys])"}
+If it is not a numeric relation (e.g. a procedure or a definition), return {"plottable": false}."""
+
+
+def plot_fallback(concept: str, explanation: str, trace: list) -> dict | None:
+    """No usable image → if the concept is a plottable relation, plot it. Model code only computes numbers
+    (in python_exec); the drawing is done here with matplotlib. Returns {"path", "title"} or None."""
+    try:
+        spec = json.loads(llm.generate(f"CONCEPT: {concept}\n\nEXPLANATION (excerpt):\n{explanation[:1200]}",
+                                       system=PLOTTER, agent="diagram", trace=trace, temperature=0.0, json_mode=True))
+    except (llm.LLMError, json.JSONDecodeError, TypeError) as e:
+        trace.append({"type": "plot_fallback", "ok": False, "error": str(e)})
+        return None
+    if not spec.get("plottable"):
+        return None
+    out = python_exec(spec.get("code", ""))
+    trace.append({"type": "tool", "agent": "diagram", "tool": "python_exec", "code": spec.get("code"), "result": out,
+                  "ok": out.get("returncode") == 0})
+    values = {ln[:3]: ln[4:] for ln in out.get("stdout", "").splitlines() if ln.startswith(("XS:", "YS:"))}
+    try:
+        xs, ys = ast.literal_eval(values["XS:"].strip()), ast.literal_eval(values["YS:"].strip())
+        assert len(xs) == len(ys) > 1
+    except (KeyError, ValueError, SyntaxError, AssertionError):
+        return None
+    import matplotlib
+    matplotlib.use("Agg")                               # draw to a file, no window
+    import matplotlib.pyplot as plt
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"plot_{hashlib.sha1(concept.encode()).hexdigest()[:12]}.png"
+    fig, ax = plt.subplots(figsize=(6, 3.6), dpi=150)
+    ax.plot(xs, ys, linewidth=2)
+    ax.set(title=spec.get("title", concept), xlabel=spec.get("x_label", "x"), ylabel=spec.get("y_label", "y"))
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return {"path": str(path), "title": spec.get("title", concept)}
+
+
 def run(concept: str, explanation: str, trace: list) -> dict:
-    """Returns {"selected": [...], "candidates": [...], "markdown": str, "errors": [...]} — never raises."""
-    errors = []
+    """Returns {"selected", "candidates", "plot", "markdown", "errors"} — never raises."""
+    errors, candidates = [], []
     try:
         candidates = search(concept, trace)
     except (requests.RequestException, ValueError) as e:
         trace.append({"type": "tool", "agent": "diagram", "tool": "commons_search", "ok": False, "error": str(e)})
-        return {"selected": [], "candidates": [], "errors": [f"Commons search failed: {e}"],
-                "markdown": "## Diagrams\n\n_No diagram: Wikimedia Commons could not be searched._"}
+        errors.append(f"Commons search failed: {e}")
     for c in candidates:
         try:
             c.update(score(c, concept, explanation, trace))
@@ -101,13 +146,22 @@ def run(concept: str, explanation: str, trace: list) -> dict:
             c["score"], c["reason"] = -1, f"not checked: {e}"
             errors.append(f"{c['title']}: {e}")
     selected = sorted([c for c in candidates if c["score"] >= MIN_SCORE], key=lambda c: -c["score"])[:2]
+    plot = None
+    md = ["## Diagrams", ""]
     if selected:
-        md = ["## Diagrams", ""]
         for c in selected:
             md += [f"![{c['title']}]({c['local_path']})", "",
                    f"*{c['title'].removeprefix('File:')}* — vision score {c['score']}/3 ({c.get('reason', '')}). "
                    f"Source: {c['page_url']} · Author: {c['author']} · Licence: {c['license']}", ""]
     else:
-        why = "no candidates found" if not candidates else f"none of {len(candidates)} candidates scored ≥ {MIN_SCORE}/3"
-        md = ["## Diagrams", "", f"_No suitable diagram ({why})._"]
-    return {"selected": selected, "candidates": candidates, "errors": errors, "markdown": "\n".join(md)}
+        if errors and not candidates:
+            why = "Wikimedia Commons could not be searched"
+        else:
+            why = "no candidates found" if not candidates else f"none of {len(candidates)} candidates scored ≥ {MIN_SCORE}/3"
+        plot = plot_fallback(concept, explanation, trace)
+        if plot:
+            md += [f"![{plot['title']}]({plot['path']})", "",
+                   f"*Generated plot (no suitable image: {why}) — values computed in python_exec, drawn with matplotlib.*", ""]
+        else:
+            md.append(f"_No suitable diagram ({why}); the concept is not a plottable relation._")
+    return {"selected": selected, "candidates": candidates, "plot": plot, "errors": errors, "markdown": "\n".join(md)}

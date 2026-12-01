@@ -65,9 +65,16 @@ def check_interview(c: dict, trace: list) -> tuple[bool, dict]:
 def check_diagram(c: dict, trace: list) -> tuple[bool, dict]:
     d = diagram.run(c["args"]["concept"], c["args"]["explanation"], trace)
     best = max([x["score"] for x in d["selected"]], default=None)
-    ok = (best is not None and best >= 2) if not c.get("fault") else (not d["selected"] and "Diagrams" in d["markdown"])
+    if c["id"] == "ext_plot_1":                       # plottable relation → generated plot file
+        ok = d["plot"] is not None and Path(d["plot"]["path"]).stat().st_size > 1000
+    elif c["id"] == "ext_plot_2":                     # procedure → no plot, clear message
+        ok = d["plot"] is None and "not a plottable relation" in d["markdown"]
+    elif c.get("fault"):
+        ok = not d["selected"] and "Diagrams" in d["markdown"]
+    else:
+        ok = best is not None and best >= 2
     return ok, {"candidates": [(x["title"], x.get("score")) for x in d["candidates"]],
-                "selected": [x["title"] for x in d["selected"]], "message": d["markdown"][-120:],
+                "selected": [x["title"] for x in d["selected"]], "plot": d["plot"], "message": d["markdown"][-140:],
                 "errors": d["errors"][:3]}
 
 

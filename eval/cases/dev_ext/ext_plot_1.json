@@ -1,0 +1,10 @@
+{
+ "id": "ext_plot_1",
+ "feature": "diagram",
+ "fault": "vision_fail",
+ "args": {
+  "concept": "aerodynamic drag force versus speed",
+  "explanation": "Drag force F_D = 1/2 rho V^2 C_D A grows with the square of speed."
+ },
+ "expect": "no Commons image passes (vision fault) \u2192 a matplotlib plot of the relation is generated"
+}
