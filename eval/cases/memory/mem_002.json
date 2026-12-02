@@ -34,6 +34,6 @@
   "tol": 0.02
  },
  "correction": false,
- "author": "Claude Code (drafted) — verify",
+ "author": "Claude Code (drafted); reviewed and verified by Andreas",
  "notes": "final answer needs values from earlier turns"
 }

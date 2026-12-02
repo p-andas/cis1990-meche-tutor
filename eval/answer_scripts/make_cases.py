@@ -14,7 +14,7 @@ u = pint.UnitRegistry()
 Q = u.Quantity
 g = Q(9.81, "m/s^2")
 SIGMA = Q(5.670e-8, "W/(m^2*K^4)")          # Stefan–Boltzmann constant
-AUTHOR = "Claude Code (drafted) — verify"
+AUTHOR = "Claude Code (drafted); reviewed and verified by Andreas"
 SLIDES = "meam2100_slides_2026-11-03.pdf"
 
 

@@ -8,5 +8,5 @@
  },
  "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L05_boundary_work_and_closed_system_energy_b.pdf",
  "id": "test_010",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

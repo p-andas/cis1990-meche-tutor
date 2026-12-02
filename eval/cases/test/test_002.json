@@ -8,5 +8,5 @@
  },
  "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L09_bernoulli_and_energy_equations.pdf",
  "id": "test_002",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

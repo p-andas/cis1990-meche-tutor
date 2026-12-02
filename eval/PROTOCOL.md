@@ -113,3 +113,7 @@ Branch `extensions` adds practice mode (Examiner), mock interview, Diagram agent
 - Automatic backups (failure path only): `llm.call` backup chain on daily-quota 429 / 404 / 503, BM25 backup in
   `kb_search` and Wikipedia ranking when the embedding quota is used up. None of the 254 evaluated rows hit a
   daily-quota or 404 error (checked), so reported results are unaffected; under normal conditions behaviour is identical.
+- Case metadata (2026-12-01, after all runs): the `author` field in the test, retrieval and memory case files and in
+  `make_cases.py` changed from "Claude Code (drafted) — verify" to "Claude Code (drafted); reviewed and verified by
+  Andreas", recording the review above. No grader or agent reads this field; questions, expected answers and
+  graders are unchanged, and nothing was rerun.

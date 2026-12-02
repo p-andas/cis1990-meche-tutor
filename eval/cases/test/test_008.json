@@ -8,5 +8,5 @@
  },
  "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L20_thermal_radiation_and_the_greenhouse_eff.pdf",
  "id": "test_008",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

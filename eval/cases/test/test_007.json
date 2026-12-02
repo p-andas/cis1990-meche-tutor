@@ -8,5 +8,5 @@
  },
  "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2020_L18_convection_basics_and_nusselt_number_cor.pdf",
  "id": "test_007",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

@@ -8,5 +8,5 @@
  },
  "notes": "answer computed in eval/answer_scripts/make_cases.py; topic covered in meam2100_slides_2026-11-03.pdf",
  "id": "test_005",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

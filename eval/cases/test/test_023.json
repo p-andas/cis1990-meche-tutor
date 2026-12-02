@@ -4,5 +4,5 @@
  "expected": {},
  "notes": "missing input: wall thickness",
  "id": "test_023",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }

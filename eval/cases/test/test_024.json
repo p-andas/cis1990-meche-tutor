@@ -4,5 +4,5 @@
  "expected": {},
  "notes": "missing input: drag coefficient",
  "id": "test_024",
- "author": "Claude Code (drafted) — verify"
+ "author": "Claude Code (drafted); reviewed and verified by Andreas"
 }
